@@ -45,7 +45,7 @@ An inbox where you drop anything (a link, a screenshot, a voice note, a PDF). Th
 | 8 | Hybrid search | Keyword (Postgres full-text) + semantic (pgvector embeddings, bge-m3), combined with RRF; no filters and no LLM answer inside search |
 | 9 | Natural-language queries | The query text is passed to hybrid search (no LLM query parsing in the POC) |
 | 10 | Processing status | Each item shows pending / processing / ready / failed |
-| 11 | Capture channel: **Telegram bot** (long polling) | Send the bot a link, text, photo, PDF or voice note and it appears in the inbox |
+| 11 | Capture channel: **Telegram bot** (long polling) | Send the bot a link, photo, PDF or voice note and it appears in the inbox. A message containing a link counts as a link; plain text is not saved in the POC |
 | 12 | Local execution | Everything starts with `docker compose up` |
 
 ### Out of scope for the POC
@@ -63,7 +63,7 @@ An inbox where you drop anything (a link, a screenshot, a voice note, a PDF). Th
 
 ### Capture channel decision: Telegram bot
 Decided by Maria (PO) and Stelios (Architect): a **Telegram bot with long polling**. The browser extension goes on the post-POC list. Reasons:
-1. **Covers every format:** from a phone you can send a link, a photo/screenshot, a PDF, a voice message and text. A browser extension mainly covers links/pages from a desktop browser.
+1. **Covers every format:** from a phone you can send a link, a photo/screenshot, a PDF and a voice message. A browser extension mainly covers links/pages from a desktop browser.
 2. **Matches the problem behaviour:** "I send a message to myself" becomes "I send a message to the bot".
 3. **Less work & risk:** the bot runs as a simple long-polling service, with no public URL, no extension packaging/store and no special browser permissions.
 4. The extension can be added later on top of the same API (`POST /api/items`).
@@ -81,7 +81,7 @@ The bot token comes only from the environment (`TELEGRAM_BOT_TOKEN` in `.env.exa
 | US-6 | As a user, I want to see a list of what I saved, with processing status, category and summary. |
 | US-7 | As a user, I want to ask in natural language (e.g. "that article about databases I saved in November") and find the right item among the top results. |
 | US-8 | As a user, I want to filter my inbox list by category. |
-| US-9 | As a user, I want to send the Telegram bot a link, text, photo, PDF or voice note and see it in the inbox. |
+| US-9 | As a user, I want to send the Telegram bot a link, photo, PDF or voice note and see it in the inbox. |
 | US-10 | As a user, I want to see when processing failed and be able to retry. |
 
 ## 6. Success criteria (from Maria, Product Owner)
@@ -116,7 +116,7 @@ In priority order. At **21:00** each level is scored **pass/fail** with **QA evi
 5. **Voice note:** upload a voice note about a movie. Show the transcript. (US-4)
 6. **Telegram:** from a phone, send the bot a link, a photo and a voice note. They appear in the web inbox. (US-9, level 5; requires the approved bot token)
 7. **List:** filter the list by category. (US-6, US-8)
-8. **Search:** ask "find that article about databases I saved in November" — the right article appears first. Try 2–3 more queries from the list of 10. (US-7, level 2)
+8. **Search:** ask "find that article about databases I saved in November" — the right article appears in the top 3. Try 2–3 more queries from the list of 10. (US-7, level 2)
 9. **Failure:** show a failed item (e.g. unreachable URL) with a "Retry" button. (US-10)
 10. **Close:** pass/fail results per level (1–5) with QA evidence.
 
