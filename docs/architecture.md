@@ -16,7 +16,7 @@ flowchart LR
   subgraph DockerCompose[docker-compose]
     FE[frontend<br/>React + Vite SPA<br/>proxy / nginx]
     BOT[telegram-bot<br/>PHP / Laravel<br/>long polling]
-    API[api<br/>PHP 8.3 Laravel]
+    API[app (REST API)<br/>PHP 8.3 Laravel]
     Q[(postgres<br/>Laravel jobs table)]
     W[worker<br/>Laravel queue worker<br/>tesseract + pdftotext]
     DB[(postgres 17<br/>+ pgvector)]
@@ -47,7 +47,7 @@ flowchart LR
 | Component | Technology | Responsibility |
 |-----------|------------|----------------|
 | frontend | React + Vite (Node 22), TypeScript; Vite proxy / nginx | Dropzone (files/links), inbox list & item detail with status, natural-language search; proxy adds the bearer token |
-| api | PHP 8.3 Laravel | REST API: create items, upload, list (`?category=`), detail, retry, search; stores files and dispatches the job chain |
+| app (REST API) | PHP 8.3 Laravel | REST API: create items, upload, list (`?category=`), detail, retry, search; stores files and dispatches the job chain |
 | queue | Laravel database queue (`jobs` table in PostgreSQL) | Ingestion job queue |
 | worker | Laravel `queue:work` (with tesseract + pdftotext) | `Bus::chain`: extract → summarize/categorize → embed |
 | telegram-bot | PHP (Laravel artisan command), long polling | Receives link/photo/PDF/voice note and sends it to the API |
