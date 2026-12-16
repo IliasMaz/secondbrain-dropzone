@@ -1,61 +1,38 @@
 # SecondBrain Dropzone
 
-A single-user inbox. You drop a link, file, or note. The API stores it, a queue worker processes it, and you find it again later. This repository is the POC: a Laravel API and a React single-page app, run locally with Docker.
+SecondBrain Dropzone is a personal inbox. You save a link, a PDF, a screenshot, or a voice note. The service stores the item, reads the text (including OCR for screenshots and transcription for voice notes), assigns a category, and writes a short summary. You find it later with hybrid search: keyword plus vector, in Greek and English. A Telegram capture channel can drop items into the same inbox.
 
-## Repository layout
+Items are a URL or a file. There is no separate text-note field.
 
-| Path | What it is |
-| --- | --- |
-| `backend/` | Laravel REST API (PHP 8.3). Migrations live in `backend/database/migrations/`. |
-| `frontend/` | React + Vite + TypeScript SPA. Product pages are added by the frontend work. The app calls relative `/api`. |
-| `docs/` | Scope, guardrails, and architecture notes. |
-| `qa/fixtures/` | Sample files for QA. |
+## Stack
 
-## Links
-
-- [Guardrails](docs/GUARDRAILS.md)
-- [POC scope](docs/poc-scope.md)
-- [Architecture](docs/architecture.md)
-- [ADR-0001](docs/adr/0001-architecture-and-stack.md)
-- [Backlog](board/BACKLOG.md)
-- [CI](docs/ci.md)
-- [Contributing](CONTRIBUTING.md)
-
-## Local checks
-
-Backend, from `backend/` after `composer install`:
-
-```bash
-composer test
-```
-
-Frontend, from `frontend/` after `npm ci` (Node 22):
-
-```bash
-npm run lint
-npm run typecheck
-npm test
-npm run build
-```
-
-Copy `backend/.env.example` and `frontend/.env.example` to `.env` in those folders. `API_TOKEN` in the examples is the placeholder `change-me`. Do not prefix it with `VITE_`. The Vite dev server reads it and attaches `Authorization: Bearer` when it proxies `/api`. The value is not embedded in the browser bundle.
+- Laravel API and one queue worker (PHP 8.3)
+- React, Vite, and TypeScript (Node 22)
+- PostgreSQL 17 with pgvector
+- Ollama embeddings (`bge-m3`) and a small chat model
+- faster-whisper for transcription
+- Docker Compose for the local stack
 
 ## Quick start
 
-Target machine: a Mac with 8 GB RAM, Docker Desktop, CPU only. In Docker Desktop, set memory to **5–6 GB**. Container limits add up to about 4.3 GB (Postgres 512 MB, API 256 MB, one queue worker 384 MB, Ollama 2 GB, Whisper 1 GB, frontend 128 MB, telegram-bot 32 MB). The API (`app`) and `worker` share the `uploads` volume. `telegram-bot` logs `token not set` and sleeps when `TELEGRAM_BOT_TOKEN` is empty.
+Local only. Every published port is bound to `127.0.0.1`.
+
+On a Mac with 8 GB RAM, set Docker Desktop memory to 6 GB. Container limits total about 5.3 GB: Postgres 512 MB, API 256 MB, one queue worker 384 MB, Ollama 3 GB, Whisper 1 GB, frontend 128 MB, and the Telegram capture service 32 MB. Ollama keeps one model loaded (`OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_NUM_PARALLEL=1`).
 
 From a clean clone:
 
 ```bash
 cp .env.example .env
+openssl rand -hex 32
+```
+
+Put that value in `.env` as `API_TOKEN`. `API_TOKEN` and `DB_PASSWORD` are empty in `.env.example`. Compose starts Postgres with a local default password when `DB_PASSWORD` is empty. Do not commit `.env`.
+
+```bash
 docker compose up --build
 ```
 
-`.env.example` sets `API_TOKEN=change-me`. That placeholder is enough to boot. To use your own token, put the same value in `.env` and restart the `app`, `worker`, and `frontend` services. Do not commit `.env`.
-
-No other manual steps. If `APP_KEY` is empty, the API container generates one on startup and runs migrations. The first start pulls the Ollama embedding model `bge-m3` (not baked into the image). Whisper uses the `base` model, int8, on CPU, downloaded on first transcription into a volume. Change the model with `WHISPER_MODEL` or `OLLAMA_MODEL` in `.env`.
-
-Published ports are bound to `127.0.0.1` only:
+If `APP_KEY` is empty, the API container generates one and runs migrations. The first start pulls two Ollama models that are not baked into the image: `bge-m3` for embeddings and `llama3.2:3b` for summaries and categories. Whisper uses the `base` model, int8, on CPU, and downloads it on first transcription.
 
 | Service | URL |
 | --- | --- |
@@ -65,18 +42,18 @@ Published ports are bound to `127.0.0.1` only:
 | Ollama | http://127.0.0.1:11434 |
 | Whisper health | http://127.0.0.1:8001/health |
 
-The frontend nginx server proxies `/api` to the Laravel app and adds `Authorization: Bearer <API_TOKEN>`.
+The frontend nginx server proxies `/api` to the API and adds `Authorization: Bearer <API_TOKEN>`. The API (`app`) and the worker share the `uploads` volume. When `TELEGRAM_BOT_TOKEN` is empty, that service logs `token not set` and sleeps.
 
-First ingest (placeholder token from `.env.example`):
+First ingest, using the token from your `.env`:
 
 ```bash
 curl -s -X POST http://127.0.0.1:8000/api/items \
-  -H "Authorization: Bearer change-me" \
+  -H "Authorization: Bearer $API_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"url":"https://example.com"}'
 ```
 
-Use the token that is actually in your `.env` if you changed it. The items route itself is added by the ingestion work.
+The items route is added by the ingestion work.
 
 Tests inside containers, once the stack is up:
 
@@ -89,20 +66,68 @@ Host-side checks are in [docs/ci.md](docs/ci.md).
 
 Troubleshooting:
 
-- `docker compose up` is slow the first time because it builds images and `ollama pull bge-m3` downloads the model. Later starts reuse the volume.
-- If the API exits while waiting for Postgres, give the `db` healthcheck a moment and run `docker compose up` again. Migrations retry for about a minute.
-- If a port is already taken, stop the other process or change the host side of the mapping in `docker-compose.yml`. Every published port must stay on `127.0.0.1`.
-- A 401 from the API means `API_TOKEN` in the request does not match the container. Restart `app` and `frontend` after changing `.env`.
-- If Docker kills Ollama or Whisper, raise Docker Desktop memory toward 6 GB. Do not raise `OLLAMA_MAX_LOADED_MODELS` or `OLLAMA_NUM_PARALLEL` above 1 on an 8 GB Mac. The worker service runs one `queue:work` process.
+- The first `docker compose up` is slow because it builds images and pulls `bge-m3` and `llama3.2:3b`. Later starts reuse the volume.
+- If the API exits while waiting for Postgres, run `docker compose up` again. Migrations retry for about a minute.
+- If a port is already taken, stop the other process. Keep the host side of every mapping on `127.0.0.1`.
+- A 401 means the request token does not match `API_TOKEN` in the API container. Set the variable and restart `app` and `frontend`.
+- If Docker stops Ollama, keep Docker Desktop at 6 GB. Do not raise `OLLAMA_MAX_LOADED_MODELS` or `OLLAMA_NUM_PARALLEL` above 1. The worker runs one `queue:work` process.
 
-## API endpoints
+## Run the app
 
-_Filled in by the backend tickets._
+You can also run the API and the SPA on the host. Generate `API_TOKEN` and put the same value in `backend/.env` and `frontend/.env`:
 
-## Frontend dev server
+```bash
+openssl rand -hex 32
+```
 
-_Filled in by the frontend tickets._
+Postgres must already be running. Set `DB_PASSWORD` in `backend/.env` to that database's password.
 
-## Migrations and hybrid search
+### Backend
 
-_Filled in by the database tickets._
+```bash
+cd backend
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan migrate
+php artisan serve
+```
+
+API: http://127.0.0.1:8000
+
+Health check (no token): http://127.0.0.1:8000/api/health
+
+### Frontend
+
+```bash
+cd frontend
+cp .env.example .env
+npm ci
+npm run dev
+```
+
+Dev server: http://127.0.0.1:5173. It proxies `/api` and adds the bearer token. The token is not written into the browser bundle.
+
+### Lint and tests
+
+Backend, from `backend/`:
+
+```bash
+composer ci
+```
+
+`composer lint` and `composer test` run the two halves.
+
+Frontend, from `frontend/`:
+
+```bash
+npm ci && npm run lint && npm run typecheck && npm test -- --coverage && npm run build
+```
+
+## Links
+
+- [POC scope](docs/poc-scope.md)
+- [Architecture decision records](docs/adr/)
+- [Architecture](docs/architecture.md)
+- [CI](docs/ci.md)
+- [Contributing](CONTRIBUTING.md)
