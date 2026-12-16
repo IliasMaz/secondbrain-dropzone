@@ -41,4 +41,31 @@ return [
         'token' => env('API_TOKEN'),
     ],
 
+    'ollama' => [
+        'url' => env('OLLAMA_URL', 'http://127.0.0.1:11434'),
+        'llm_model' => env('OLLAMA_LLM_MODEL', ''),
+        'embed_model' => env('OLLAMA_EMBED_MODEL', 'bge-m3'),
+    ],
+
+    'whisper' => [
+        'url' => env('WHISPER_URL', ''),
+    ],
+
+    'ocr' => [
+        'langs' => env('OCR_LANGS', 'ell+eng'),
+    ],
+
+    'uploads' => [
+        'max_kilobytes' => (int) env('UPLOAD_MAX_KILOBYTES', 20480),
+    ],
+
+    'embed' => [
+        'dimensions' => 1024,
+        'max_chars' => (int) env('EMBED_MAX_CHARS', 6000),
+    ],
+
+    'embedding' => [
+        'provider' => env('EMBEDDING_PROVIDER', 'fake'),
+    ],
+
 ];
