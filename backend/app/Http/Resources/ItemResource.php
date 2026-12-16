@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Models\Item;
+use BackedEnum;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,8 +21,8 @@ class ItemResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'type' => $this->type,
-            'status' => $this->status,
+            'type' => $this->type instanceof BackedEnum ? $this->type->value : $this->type,
+            'status' => $this->status instanceof BackedEnum ? $this->status->value : $this->status,
             'title' => $this->title,
             'summary' => $this->summary,
             'category' => $this->category?->slug,

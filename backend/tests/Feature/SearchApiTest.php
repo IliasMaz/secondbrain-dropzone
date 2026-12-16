@@ -6,6 +6,7 @@ use App\Contracts\EmbeddingProvider;
 use App\Services\Search\HybridSearchRepository;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Mockery\MockInterface;
 
 it('rejects a missing bearer token', function () {
@@ -38,6 +39,57 @@ it('skips the embedding provider in keyword mode', function () {
         ->assertOk()
         ->assertJsonPath('data', []);
 });
+
+it('rejects a query longer than 2000 characters', function () {
+    $this->withToken('test-token')
+        ->getJson('/api/search?q='.str_repeat('a', 2001))
+        ->assertStatus(422)
+        ->assertJsonStructure(['message', 'errors' => ['q']]);
+});
+
+it('falls back to keyword when hybrid embedding fails', function () {
+    Log::spy();
+
+    $embeddings = Mockery::mock(EmbeddingProvider::class);
+    $embeddings->shouldReceive('embed')->once()->andThrow(new RuntimeException('down'));
+    $this->app->instance(EmbeddingProvider::class, $embeddings);
+
+    $this->mock(HybridSearchRepository::class, function (MockInterface $mock): void {
+        $mock->shouldReceive('search')
+            ->once()
+            ->with('databases', null, 20, 'keyword')
+            ->andReturn([]);
+    });
+
+    $this->withToken('test-token')
+        ->getJson('/api/search?q=databases&mode=hybrid')
+        ->assertOk()
+        ->assertJsonPath('data', []);
+
+    Log::shouldHaveReceived('warning')->once();
+});
+
+it('returns 503 when vector embedding fails or has the wrong length', function (mixed $result) {
+    $embeddings = Mockery::mock(EmbeddingProvider::class);
+    if ($result instanceof Throwable) {
+        $embeddings->shouldReceive('embed')->once()->andThrow($result);
+    } else {
+        $embeddings->shouldReceive('embed')->once()->andReturn($result);
+    }
+    $this->app->instance(EmbeddingProvider::class, $embeddings);
+
+    $this->mock(HybridSearchRepository::class, function (MockInterface $mock): void {
+        $mock->shouldNotReceive('search');
+    });
+
+    $this->withToken('test-token')
+        ->getJson('/api/search?q=databases&mode=vector')
+        ->assertStatus(503)
+        ->assertJsonStructure(['message']);
+})->with([
+    'provider error' => [new RuntimeException('down')],
+    'wrong dimensions' => [[0.1, 0.2]],
+]);
 
 it('embeds the query for hybrid and vector modes', function (string $mode) {
     $vector = array_fill(0, 1024, 0.25);

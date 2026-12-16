@@ -10,6 +10,8 @@ use App\Http\Resources\ItemResource;
 use App\Services\Search\HybridSearchRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class SearchController extends Controller
 {
@@ -28,7 +30,23 @@ class SearchController extends Controller
         $limit = (int) ($validated['limit'] ?? 20);
         $query = $validated['q'];
 
-        $embedding = $mode === 'keyword' ? null : $embeddings->embed($query);
+        $embedding = null;
+        if ($mode !== 'keyword') {
+            try {
+                $embedding = $this->embedding($embeddings, $query);
+            } catch (Throwable $exception) {
+                if ($mode === 'vector') {
+                    return response()->json([
+                        'message' => 'Embedding is unavailable.',
+                    ], 503);
+                }
+
+                Log::warning('Embedding failed; falling back to keyword search.', [
+                    'error' => $exception->getMessage(),
+                ]);
+                $mode = 'keyword';
+            }
+        }
 
         $rows = $search->search($query, $embedding, $limit, $mode);
 
@@ -38,5 +56,22 @@ class SearchController extends Controller
                 'score' => $row['score'],
             ], $rows),
         ]);
+    }
+
+    /**
+     * @return list<float>
+     */
+    private function embedding(EmbeddingProvider $embeddings, string $query): array
+    {
+        $vector = $embeddings->embed($query);
+
+        if (count($vector) !== 1024) {
+            throw new \RuntimeException(sprintf(
+                'Expected a 1024-dimension embedding, got %d.',
+                count($vector),
+            ));
+        }
+
+        return $vector;
     }
 }
