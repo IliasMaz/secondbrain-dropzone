@@ -1,35 +1,72 @@
 # SecondBrain Dropzone
 
-A single-user inbox. You drop a link, file, or note. The API stores it, a queue worker processes it, and you find it again later. This repository is the POC: a Laravel API and a React single-page app, run locally with Docker.
+SecondBrain Dropzone is a personal inbox. You save a link, a PDF, a screenshot, or a voice note. The service stores the item, reads the text (including OCR for screenshots and transcription for voice notes), assigns a category, and writes a short summary. You find it later with hybrid search: keyword plus vector, in Greek and English. A Telegram capture channel can drop items into the same inbox.
 
-## Repository layout
+Items are a URL or a file. There is no separate text-note field.
 
-| Path | What it is |
-| --- | --- |
-| `backend/` | Laravel REST API (PHP 8.3). Migrations live in `backend/database/migrations/`. |
-| `frontend/` | React + Vite + TypeScript SPA. Product pages are added by the frontend work. The app calls relative `/api`. |
-| `docs/` | Scope, guardrails, and architecture notes. |
-| `qa/fixtures/` | Sample files for QA. |
+## Stack
 
-## Links
+- Laravel API and one queue worker (PHP 8.3)
+- React, Vite, and TypeScript (Node 22)
+- PostgreSQL 17 with pgvector
+- Ollama embeddings (`bge-m3`) and a small chat model
+- faster-whisper for transcription
+- Docker Compose for the local stack
 
-- [Guardrails](docs/GUARDRAILS.md)
-- [POC scope](docs/poc-scope.md)
-- [Architecture](docs/architecture.md)
-- [ADR-0001](docs/adr/0001-architecture-and-stack.md)
-- [Backlog](board/BACKLOG.md)
-- [CI](docs/ci.md)
-- [Contributing](CONTRIBUTING.md)
+## Quick start
 
-## Local checks
+The Compose stack lands in SCRUM-16. On this branch, start the API and the SPA on the host (see [Run the app](#run-the-app)). When Compose is available, `docker compose up` is local only and every published port is bound to `127.0.0.1`.
 
-Backend, from `backend/` after `composer install`:
+## Run the app
+
+Set `API_TOKEN` before you start. Generate one and put the same value in `backend/.env` and `frontend/.env`:
+
+```bash
+openssl rand -hex 32
+```
+
+`API_TOKEN` and `DB_PASSWORD` are empty in the example files. Fill them in `.env` only. Do not commit `.env`.
+
+Postgres must already be running and must match `DB_HOST`, `DB_PORT`, `DB_DATABASE`, and `DB_USERNAME`. Set `DB_PASSWORD` to that database's password.
+
+### Backend
+
+```bash
+cd backend
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan migrate
+php artisan serve
+```
+
+API: http://127.0.0.1:8000
+
+Health check (no token): http://127.0.0.1:8000/api/health
+
+### Frontend
+
+```bash
+cd frontend
+cp .env.example .env
+npm ci
+npm run dev
+```
+
+Dev server: http://127.0.0.1:5173
+
+The dev server proxies `/api` to the API and adds `Authorization: Bearer` from `API_TOKEN`. The token is not written into the browser bundle.
+
+### Lint and tests
+
+Backend, from `backend/`:
 
 ```bash
 composer test
+vendor/bin/pint --test
 ```
 
-Frontend, from `frontend/` after `npm ci` (Node 22):
+Frontend, from `frontend/`:
 
 ```bash
 npm run lint
@@ -38,16 +75,10 @@ npm test
 npm run build
 ```
 
-Copy `backend/.env.example` and `frontend/.env.example` to `.env` in those folders. `API_TOKEN` in the examples is the placeholder `change-me`. Do not prefix it with `VITE_`. The Vite dev server reads it and attaches `Authorization: Bearer` when it proxies `/api`. The value is not embedded in the browser bundle.
+## Links
 
-## API endpoints
-
-_Filled in by the backend tickets._
-
-## Frontend dev server
-
-_Filled in by the frontend tickets._
-
-## Migrations and hybrid search
-
-_Filled in by the database tickets._
+- [POC scope](docs/poc-scope.md)
+- [Architecture decision records](docs/adr/)
+- [Architecture](docs/architecture.md)
+- [CI](docs/ci.md)
+- [Contributing](CONTRIBUTING.md)
