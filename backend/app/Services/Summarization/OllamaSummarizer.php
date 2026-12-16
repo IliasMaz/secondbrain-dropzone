@@ -14,11 +14,11 @@ final class OllamaSummarizer implements Summarizer
 {
     public function summarize(string $text, ?string $title = null): SummaryDraft
     {
-        $baseUrl = rtrim((string) config('services.ollama.url'), '/');
-        $model = (string) config('services.ollama.llm_model');
+        $baseUrl = rtrim((string) config('services.ollama.base_url'), '/');
+        $model = (string) config('services.ollama.chat_model');
 
         if ($baseUrl === '' || $model === '') {
-            throw new RuntimeException('OLLAMA_URL and OLLAMA_LLM_MODEL must be configured.');
+            throw new RuntimeException('OLLAMA_BASE_URL and OLLAMA_CHAT_MODEL must be configured.');
         }
 
         $clipped = mb_substr(trim($text), 0, 12000);
@@ -80,7 +80,7 @@ PROMPT;
      */
     private function request(string $baseUrl, string $model, string $prompt): array
     {
-        $response = Http::timeout(90)
+        $response = Http::timeout(60)
             ->acceptJson()
             ->post($baseUrl.'/api/chat', [
                 'model' => $model,

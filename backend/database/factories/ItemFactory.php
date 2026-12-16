@@ -27,7 +27,6 @@ class ItemFactory extends Factory
             'raw_text' => null,
             'summary' => null,
             'category_id' => null,
-            'tags' => null,
             'error' => null,
             'embedding' => null,
         ];

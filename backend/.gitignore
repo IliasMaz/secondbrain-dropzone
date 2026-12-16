@@ -19,6 +19,7 @@
 /public/hot
 /public/storage
 /storage/*.key
+/storage/framework/testing-*
 /storage/pail
 /vendor
 /coverage

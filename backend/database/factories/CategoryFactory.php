@@ -17,8 +17,11 @@ class CategoryFactory extends Factory
 
     public function definition(): array
     {
+        $category = fake()->unique()->randomElement(CategorySlug::cases());
+
         return [
-            'slug' => fake()->unique()->randomElement(CategorySlug::cases())->value,
+            'slug' => $category->value,
+            'name' => $category->label(),
         ];
     }
 }

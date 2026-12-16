@@ -34,11 +34,11 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
-        <env name="OLLAMA_URL" value="http://ollama.test"/>
-        <env name="OLLAMA_LLM_MODEL" value="test-llm"/>
+        <env name="OLLAMA_BASE_URL" value="http://ollama.test"/>
+        <env name="OLLAMA_CHAT_MODEL" value="test-llm"/>
         <env name="OLLAMA_EMBED_MODEL" value="bge-m3"/>
         <env name="EMBEDDING_PROVIDER" value="fake"/>
-        <env name="WHISPER_URL" value="http://whisper.test/transcribe"/>
+        <env name="WHISPER_BASE_URL" value="http://whisper.test"/>
         <env name="OCR_LANGS" value="ell+eng"/>
         <env name="EMBED_MAX_CHARS" value="6000"/>
     </php>

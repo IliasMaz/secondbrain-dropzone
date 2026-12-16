@@ -42,13 +42,13 @@ return [
     ],
 
     'ollama' => [
-        'url' => env('OLLAMA_URL', 'http://127.0.0.1:11434'),
-        'llm_model' => env('OLLAMA_LLM_MODEL', ''),
+        'base_url' => env('OLLAMA_BASE_URL', 'http://127.0.0.1:11434'),
+        'chat_model' => env('OLLAMA_CHAT_MODEL', 'llama3.2:3b'),
         'embed_model' => env('OLLAMA_EMBED_MODEL', 'bge-m3'),
     ],
 
     'whisper' => [
-        'url' => env('WHISPER_URL', ''),
+        'base_url' => env('WHISPER_BASE_URL', 'http://127.0.0.1:8001'),
     ],
 
     'ocr' => [
@@ -65,7 +65,7 @@ return [
     ],
 
     'embedding' => [
-        'provider' => env('EMBEDDING_PROVIDER', 'fake'),
+        'provider' => env('EMBEDDING_PROVIDER', 'ollama'),
     ],
 
 ];

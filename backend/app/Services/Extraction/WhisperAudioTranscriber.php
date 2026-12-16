@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 /**
- * POSTs the audio file as multipart field "file" to WHISPER_URL.
+ * POSTs the audio file as multipart field "file" to WHISPER_BASE_URL/transcribe.
  * The sidecar responds with JSON {"text": "..."}.
  */
 final class WhisperAudioTranscriber implements AudioTranscriber
@@ -19,10 +19,12 @@ final class WhisperAudioTranscriber implements AudioTranscriber
             throw new RuntimeException('The audio file is missing.');
         }
 
-        $url = rtrim((string) config('services.whisper.url'), '/');
-        if ($url === '') {
-            throw new RuntimeException('WHISPER_URL is not configured.');
+        $baseUrl = rtrim((string) config('services.whisper.base_url'), '/');
+        if ($baseUrl === '') {
+            throw new RuntimeException('WHISPER_BASE_URL is not configured.');
         }
+
+        $url = $baseUrl.'/transcribe';
 
         $response = Http::timeout(120)
             ->attach('file', file_get_contents($absolutePath) ?: '', basename($absolutePath))

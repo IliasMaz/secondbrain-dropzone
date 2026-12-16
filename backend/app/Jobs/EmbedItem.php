@@ -17,9 +17,9 @@ class EmbedItem implements ShouldQueue
 
     public int $tries = 1;
 
-    public int $timeout = 120;
+    public int $timeout = 180;
 
-    public function __construct(public int $itemId) {}
+    public function __construct(public string $itemId) {}
 
     public function handle(EmbeddingProvider $embeddings, EmbeddableText $text): void
     {

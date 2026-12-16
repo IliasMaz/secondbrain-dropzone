@@ -33,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AudioTranscriber::class, WhisperAudioTranscriber::class);
         $this->app->bind(Summarizer::class, OllamaSummarizer::class);
         $this->app->bind(EmbeddingProvider::class, function (): EmbeddingProvider {
-            return match ((string) config('services.embedding.provider', 'fake')) {
+            return match ((string) config('services.embedding.provider', 'ollama')) {
                 'ollama' => $this->app->make(OllamaEmbeddingProvider::class),
                 'fake' => $this->app->make(FakeEmbeddingProvider::class),
                 default => throw new \RuntimeException('EMBEDDING_PROVIDER must be ollama or fake.'),
@@ -46,9 +46,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // The package migration runs CREATE EXTENSION, which sqlite tests cannot.
-        // Register the column macro here and create the extension from the
-        // temporary items migration only when the driver is pgsql.
+        // SCRUM-18 creates the vector extension. Do not load the package migration.
         Schema::register();
     }
 }

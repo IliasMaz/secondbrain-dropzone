@@ -12,12 +12,12 @@ final class OllamaEmbeddingProvider implements EmbeddingProvider
 {
     public function embed(string $text): array
     {
-        $baseUrl = rtrim((string) config('services.ollama.url'), '/');
+        $baseUrl = rtrim((string) config('services.ollama.base_url'), '/');
         $model = (string) config('services.ollama.embed_model', 'bge-m3');
         $dimensions = (int) config('services.embed.dimensions', 1024);
 
         if ($baseUrl === '' || $model === '') {
-            throw new RuntimeException('OLLAMA_URL and OLLAMA_EMBED_MODEL must be configured.');
+            throw new RuntimeException('OLLAMA_BASE_URL and OLLAMA_EMBED_MODEL must be configured.');
         }
 
         $maxChars = max(1, (int) config('services.embed.max_chars', 6000));

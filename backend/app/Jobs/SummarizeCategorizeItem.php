@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Enums\Category as CategorySlug;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\Tag;
 use App\Services\Summarization\Summarizer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -18,9 +19,9 @@ class SummarizeCategorizeItem implements ShouldQueue
 
     public int $tries = 1;
 
-    public int $timeout = 120;
+    public int $timeout = 180;
 
-    public function __construct(public int $itemId) {}
+    public function __construct(public string $itemId) {}
 
     public function handle(Summarizer $summarizer): void
     {
@@ -38,7 +39,35 @@ class SummarizeCategorizeItem implements ShouldQueue
             'title' => $draft->title,
             'summary' => $draft->summary,
             'category_id' => $categoryId,
-            'tags' => $draft->tags,
         ]);
+
+        $this->syncTags($item, $draft->tags);
+    }
+
+    /**
+     * @param  list<string>  $names
+     */
+    private function syncTags(Item $item, array $names): void
+    {
+        $ids = [];
+
+        foreach ($names as $name) {
+            $name = trim($name);
+            if ($name === '') {
+                continue;
+            }
+
+            $tag = Tag::query()
+                ->whereRaw('lower(trim(name)) = ?', [mb_strtolower($name)])
+                ->first();
+
+            if ($tag === null) {
+                $tag = Tag::query()->create(['name' => $name]);
+            }
+
+            $ids[] = $tag->id;
+        }
+
+        $item->tags()->sync($ids);
     }
 }

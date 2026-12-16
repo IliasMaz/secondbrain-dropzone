@@ -3,10 +3,17 @@
 declare(strict_types=1);
 
 use App\Enums\ItemStatus;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
-uses(RefreshDatabase::class);
 use App\Jobs\EmbedItem;
+use Illuminate\Support\Facades\Artisan;
+
+beforeEach(function () {
+    if (config('database.default') !== 'pgsql') {
+        test()->markTestSkipped('Requires PostgreSQL with the SCRUM-18 schema.');
+    }
+
+    Artisan::call('migrate:fresh', ['--force' => true]);
+});
+
 use App\Jobs\ExtractItem;
 use App\Jobs\SummarizeCategorizeItem;
 use App\Models\Item;
@@ -86,7 +93,7 @@ it('moves a link from pending to ready with summary category tags and embedding'
         ->and($item->title)->toBe('Databases weekly')
         ->and($item->summary)->toBe('Notes on storing vectors in Postgres.')
         ->and($item->category?->slug)->toBe('technology')
-        ->and($item->tags)->toBe(['postgres'])
+        ->and($item->tags()->pluck('name')->all())->toBe(['postgres'])
         ->and($item->raw_text)->toContain('pgvector')
         ->and($item->error)->toBeNull()
         ->and($item->embedding)->not->toBeNull()
