@@ -112,17 +112,19 @@ sequenceDiagram
   participant D as Postgres + pgvector
 
   U->>FE: "find that article about databases I saved in November"
-  FE->>A: POST /api/search {query}
+  FE->>A: GET /api/search?q=&mode=&limit=
   A->>E: embed query text
   E-->>A: query_embedding vector(1024)
   A->>D: SELECT * FROM hybrid_search(query_text, query_embedding, limit, mode)
   Note over D: keyword (tsvector, unaccent+greek_stem+english_stem)<br/>+ vector (cosine, HNSW), combined with RRF
   D-->>A: ranked items
-  A-->>FE: results (title, category, summary, date, score)
+  A-->>FE: { data: [{ item, score }] }
   FE-->>U: result list
 ```
 
 RRF: for each result, `score = sum 1 / (k + rank_i)` with `k = 60`, where `rank_i` is its rank in the keyword list and in the vector list. Per PO decision there is no LLM answer and no filters inside search (post-POC).
+
+`GET /api/search?q=&mode=&limit=`: `q` is required (max 2000 chars); `limit` defaults to 20 (range 1–100); `mode` is `hybrid`, `keyword` or `vector` (default `hybrid`). Response: `{ data: [{ item, score }] }`. Degraded behavior: if query embedding fails, `mode=hybrid` falls back to keyword-only and logs a warning, and `mode=vector` returns 503.
 
 ## 5. Data model (owned by Dimitra)
 - `items`: `id`, `source` (web | telegram), `type` (link | pdf | image | audio), `url`, `file_path`, `mime_type`, `title`, `raw_text`, `summary`, `category_id`, `status` (pending | processing | ready | failed), `error`, `search_vector tsvector`, `embedding vector(1024)`, `created_at`, `processed_at`.
@@ -142,7 +144,7 @@ All `/api/*` endpoints require `Authorization: Bearer <token>` for the single us
 | GET | `/api/items` | Paginated list (`?page=N`), optional `?category=` filter |
 | GET | `/api/items/{id}` | Item detail (text, summary, tags, status, error) |
 | POST | `/api/items/{id}/retry` | Retry processing for a `failed` item |
-| POST | `/api/search` | Natural-language hybrid search; calls `hybrid_search()` |
+| GET | `/api/search?q=&mode=&limit=` | Natural-language hybrid search; calls `hybrid_search()` |
 | GET | `/api/categories` | List of categories |
 | GET | `/health` | Health check |
 
