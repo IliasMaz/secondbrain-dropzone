@@ -348,7 +348,28 @@ describe('Inbox dropzone', () => {
 
   it('renders the dropzone on the inbox page and forwards created items', async () => {
     const created: CreatedItem = { ...createdPdf, type: 'link' }
-    stubFetch(202, { data: created })
+    const emptyList = {
+      data: [],
+      meta: {
+        current_page: 1,
+        from: null,
+        last_page: 1,
+        path: '/api/items',
+        per_page: 15,
+        to: null,
+        total: 0,
+      },
+      links: { first: null, last: null, prev: null, next: null },
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+        if ((init?.method ?? 'GET') === 'POST') {
+          return jsonResponse(202, { data: created })
+        }
+        return jsonResponse(200, emptyList)
+      }),
+    )
     const onCreated = vi.fn()
     render(<InboxPage onCreated={onCreated} />)
 

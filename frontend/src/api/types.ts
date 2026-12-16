@@ -36,6 +36,8 @@ export interface Item {
   source_url: string | null
   error: string | null
   created_at: string
+  /** Tag names from ItemResource, when the payload includes them. */
+  tags?: string[]
 }
 
 /** Item detail may include extracted text or a transcript. */
