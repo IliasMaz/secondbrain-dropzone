@@ -18,6 +18,8 @@ A single-user inbox. You drop a link, file, or note. The API stores it, a queue 
 - [Architecture](docs/architecture.md)
 - [ADR-0001](docs/adr/0001-architecture-and-stack.md)
 - [Backlog](board/BACKLOG.md)
+- [CI](docs/ci.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## Local checks
 
