@@ -1,46 +1,82 @@
-# groqbot_handson — Multi-agent dev team
+# SecondBrain Dropzone
 
-Μια ομάδα από agents που δουλεύει σαν ομάδα προγραμματιστών και χτίζει ένα project μέχρι το POC.
+SecondBrain Dropzone is a personal inbox. You save a link, a PDF, a screenshot, or a voice note. The service stores the item, reads the text (including OCR for screenshots and transcription for voice notes), assigns a category, and writes a short summary. You find it later with hybrid search: keyword plus vector, in Greek and English. A Telegram capture channel can drop items into the same inbox.
 
-## Η ομάδα
-| Όνομα | Ρόλος |
-|-------|-------|
-| Αντωνία | Scrum Master: tickets & αναθέσεις |
-| Στέλιος | Architect: αρχιτεκτονική & integrations |
-| Μαρία | Product Owner: απαιτήσεις, feedback προς stakeholders |
-| Νίκος | Senior Frontend |
-| Γιώργος | Senior Backend |
-| Δήμητρα | DB Specialist |
-| Κώστας | DevOps: CI pipelines, unit testing |
-| Σοφία & Άρης | QA / Testers |
+Items are a URL or a file. There is no separate text-note field.
 
-Λεπτομέρειες ρόλων στο `team/`.
+## Stack
 
-## Ροή
-1. Ηλίας → Μαρία: στόχος & κριτήρια επιτυχίας του POC.
-2. Στέλιος: αρχιτεκτονική, γραμμένη ως ADR στο `docs/adr/`.
-3. Αντωνία: tickets με acceptance criteria, ανάθεση σε devs.
-4. Devs: ένα branch & ένα PR ανά ticket, με unit tests.
-5. Κώστας: CI τρέχει σε κάθε PR. QA ελέγχει πριν το merge.
-6. Feedback & blockers → Μαρία → σωστός stakeholder.
+- Laravel API and one queue worker (PHP 8.3)
+- React, Vite, and TypeScript (Node 22)
+- PostgreSQL 17 with pgvector
+- Ollama embeddings (`bge-m3`) and a small chat model
+- faster-whisper for transcription
+- Docker Compose for the local stack
 
-```mermaid
-flowchart LR
-  Ilias[Ηλίας] --> Maria[Μαρία PO]
-  Maria --> Stelios[Στέλιος Architect]
-  Maria --> Antonia[Αντωνία SM]
-  Stelios --> Antonia
-  Antonia --> Nikos[Νίκος FE]
-  Antonia --> Giorgos[Γιώργος BE]
-  Antonia --> Dimitra[Δήμητρα DB]
-  Antonia --> Kostas[Κώστας DevOps]
-  Antonia --> QA[Σοφία & Άρης QA]
-  Nikos & Giorgos & Dimitra & Kostas & QA -->|PRs & feedback| Maria
+## Quick start
+
+The Compose stack lands in SCRUM-16. On this branch, start the API and the SPA on the host (see [Run the app](#run-the-app)). When Compose is available, `docker compose up` is local only and every published port is bound to `127.0.0.1`.
+
+## Run the app
+
+`API_TOKEN` is empty by default. You must generate one and put the same value in `backend/.env` and `frontend/.env`. `DB_PASSWORD` is empty by default too; set it to your local Postgres password. Do not commit `.env`.
+
+```bash
+openssl rand -hex 32
 ```
 
-## Έγγραφα
-- [Κανόνες ομάδας (Guardrails)](docs/GUARDRAILS.md)
-- [Scope & κριτήρια επιτυχίας του POC](docs/poc-scope.md)
-- [ADR-0001: Αρχιτεκτονική & tech stack](docs/adr/0001-architecture-and-stack.md)
-- [Αρχιτεκτονική](docs/architecture.md)
-- [Backlog](board/BACKLOG.md) · [Sprint status](board/STATUS.md)
+Postgres must already be running and must match `DB_HOST`, `DB_PORT`, `DB_DATABASE`, and `DB_USERNAME`. Set `DB_PASSWORD` to that database's password.
+
+### Backend
+
+```bash
+cd backend
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan migrate
+php artisan serve
+```
+
+API: http://127.0.0.1:8000
+
+Health check (no token): http://127.0.0.1:8000/api/health
+
+### Frontend
+
+```bash
+cd frontend
+cp .env.example .env
+npm ci
+npm run dev
+```
+
+Dev server: http://127.0.0.1:5173
+
+The dev server proxies `/api` to the API and adds `Authorization: Bearer` from `API_TOKEN`. The token is not written into the browser bundle.
+
+### Lint and tests
+
+Backend, from `backend/`:
+
+```bash
+composer test
+vendor/bin/pint --test
+```
+
+Frontend, from `frontend/`:
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+## Links
+
+- [POC scope](docs/poc-scope.md)
+- [Architecture decision records](docs/adr/)
+- [Architecture](docs/architecture.md)
+- [CI](docs/ci.md)
+- [Contributing](CONTRIBUTING.md)
