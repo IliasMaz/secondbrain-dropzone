@@ -197,6 +197,60 @@ describe('Item detail', () => {
     )
   })
 
+  it('keeps a processing item and keeps polling when a later fetch fails', async () => {
+    let fail = false
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        if (fail) {
+          return jsonResponse(500, { message: 'Server error' })
+        }
+        return jsonResponse(200, {
+          data: detail({
+            status: 'processing',
+            error: null,
+            title: 'Working title',
+            content: 'Partial transcript',
+          }),
+        })
+      }),
+    )
+    renderDetail()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Working title' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('processing')).toBeInTheDocument()
+    expect(screen.getByText('Partial transcript')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Retry' }),
+    ).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(pollTick).toBeTypeOf('function')
+    })
+
+    fail = true
+    await act(async () => {
+      pollTick?.()
+    })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Server error')
+    expect(
+      screen.getByRole('heading', { name: 'Working title' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('processing')).toBeInTheDocument()
+    expect(screen.getByText('Partial transcript')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Retry' }),
+    ).not.toBeInTheDocument()
+    expect(clearedPolls).not.toContain(POLL_ID)
+    expect(
+      vi
+        .mocked(window.setInterval)
+        .mock.calls.filter((call) => call[1] === POLL_INTERVAL_MS),
+    ).toHaveLength(1)
+  })
+
   it('shows the message when detail cannot be loaded', async () => {
     vi.stubGlobal(
       'fetch',

@@ -52,11 +52,11 @@ export function ItemDetailPage() {
       if (!mounted.current || requestId.current !== request) {
         return
       }
-      setSnapshot({
+      setSnapshot((current) => ({
         id: requestedId,
-        item: null,
+        item: current?.id === requestedId ? current.item : null,
         error: apiErrorMessage(caught),
-      })
+      }))
     }
   }, [id])
 
