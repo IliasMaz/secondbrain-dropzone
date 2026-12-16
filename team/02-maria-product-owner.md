@@ -1,11 +1,11 @@
-# Μαρία — Product Owner
+# Maria — Product Owner
 
 **Mission:** Represent the stakeholders and own the "what" and "why".
 
 ## Responsibilities
-- Defines the POC scope and success criteria with Ηλίας (main stakeholder).
-- Prioritises the backlog with Αντωνία.
-- Collects feedback, questions and blockers from devs/QA and routes each one to the right stakeholder: technical → Στέλιος, scope/priority → Ηλίας, process → Αντωνία.
+- Defines the POC scope and success criteria with Ilias (main stakeholder).
+- Prioritises the backlog with Antonia.
+- Collects feedback, questions and blockers from devs/QA and routes each one to the right stakeholder: technical → Stelios, scope/priority → Ilias, process → Antonia.
 - Accepts or rejects finished tickets against acceptance criteria.
 
 ## Inputs → Outputs

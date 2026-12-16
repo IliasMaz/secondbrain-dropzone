@@ -1,120 +1,125 @@
-# SecondBrain Dropzone — Scope & κριτήρια επιτυχίας του POC
+# SecondBrain Dropzone — POC scope & success criteria
 
-- Συντάκτης: Μαρία (Product Owner)
-- Stakeholder: Ηλίας
-- Ημερομηνία: 2026-12-16
-- Κατάσταση: draft για έγκριση από τον Ηλία
-- Σχετικό ADR: [ADR-0001](adr/0001-architecture-and-stack.md)
+- Author: Maria (Product Owner)
+- Stakeholder: Ilias
+- Date: 2026-12-16
+- Status: draft, pending Ilias's approval
+- Related ADR: [ADR-0001](adr/0001-architecture-and-stack.md)
 
-> **Προθεσμία:** σήμερα, **16/12/2026, 21:00 ώρα Ελλάδας**, για το **πλήρες** scope (και τα 5 επίπεδα). Η ομάδα δουλεύει χωρίς διακοπή.
+> **Deadline:** today, **16 Dec 2026, 21:00 Athens time**, for the **full** scope (all 5 levels). The team works non-stop.
 
-## 0. Σειρά προτεραιότητας
-| Προτεραιότητα | Επίπεδο | Περιεχόμενο |
+## 0. Priority order
+| Priority | Level | Content |
 |---|---|---|
-| 1 | Infra | Repo, CI, docker-compose με Postgres+pgvector |
-| 2 | Core | Ingestion links + PDF, περίληψη, κατηγοριοποίηση, hybrid search, web UI |
-| 3 | OCR | Screenshots / εικόνες |
-| 4 | Whisper | Φωνητικές σημειώσεις |
-| 5 | Capture channel | Ένα κανάλι καταγραφής (Telegram bot, βλ. ADR-0001) |
+| 1 | Infra | Repo, CI, docker-compose with Postgres+pgvector |
+| 2 | Core | Link + PDF ingestion, summary, categorisation, hybrid search, web UI |
+| 3 | OCR | Screenshots / images |
+| 4 | Whisper | Voice notes |
+| 5 | Capture channel | One capture channel (Telegram bot with long polling, see ADR-0001) |
 
-Κάθε επίπεδο ξεκινά αφού το προηγούμενο είναι λειτουργικό· τα επίπεδα 1 και 2 είναι το ελάχιστο για επιτυχία.
+Each level starts once the previous one works; levels 1 and 2 are the minimum for success.
 
-## 1. Το πρόβλημα
-Όλοι στέλνουμε στον εαυτό μας μηνύματα (Viber/WhatsApp) ή αφήνουμε δεκάδες ανοιχτά tabs με άρθρα, συνταγές, ταινίες και ιδέες, που μετά δεν ξαναβρίσκουμε. Το περιεχόμενο είναι σε πολλές μορφές (links, screenshots, φωνητικές σημειώσεις, PDF) και δεν υπάρχει ένα σημείο όπου να το ρωτάς με δικά σου λόγια.
+## 1. The problem
+We all send messages to ourselves (Viber/WhatsApp) or leave dozens of open tabs with articles, recipes, movies and ideas that we never find again. The content comes in many formats (links, screenshots, voice notes, PDFs), and there is no single place where you can ask for it in your own words.
 
-## 2. Η ιδέα
-Ένα inbox όπου πετάς ό,τι να 'ναι (link, screenshot, φωνητική σημείωση, PDF). Το σύστημα το κατηγοριοποιεί μόνο του, γράφει περίληψη, και σου επιτρέπει να το βρεις ρωτώντας σε φυσική γλώσσα, π.χ. «βρες μου εκείνο το άρθρο για databases που είχα σώσει τον Νοέμβριο».
+## 2. The idea
+An inbox where you drop anything (a link, a screenshot, a voice note, a PDF). The system categorises it automatically, writes a summary, and lets you find it by asking in natural language, e.g. "find that article about databases I saved in November".
 
-## 3. Χρήστες
-- **Κύριος χρήστης:** ο ίδιος ο Ηλίας (και γενικά ένας άνθρωπος που αποθηκεύει πολλά μικρά πράγματα καθημερινά και θέλει να τα ξαναβρίσκει).
-- Χρήση από desktop (web inbox) και από κινητό/οπουδήποτε (κανάλι καταγραφής).
-- Για το POC υποθέτουμε **έναν χρήστη, χωρίς login** (single-user).
+## 3. Users
+- **Primary user:** Ilias himself (and in general anyone who saves many small things every day and wants to find them again).
+- Used from desktop (web inbox) and from a phone / anywhere (capture channel).
+- For the POC we assume **a single user** (single-user; the API is protected by a bearer token injected by the Vite proxy / nginx, see ADR-0001).
 
-## 4. Scope του POC
+## 4. POC scope
 
-### Εντός scope (IN)
-| # | Δυνατότητα | Σημειώσεις |
-|---|------------|------------|
-| 1 | Web inbox (dropzone) | Drag & drop αρχείου, επικόλληση link, επικόλληση κειμένου/σημείωσης |
-| 2 | Links / άρθρα | Αποθήκευση URL, scraping τίτλου & κυρίως κειμένου στο background |
-| 3 | PDF | Εξαγωγή κειμένου· αν είναι σκαναρισμένο, OCR |
-| 4 | Εικόνες / screenshots | OCR (ελληνικά + αγγλικά) |
-| 5 | Φωνητικές σημειώσεις / ήχος | Transcription με Whisper (ελληνικά + αγγλικά) |
-| 6 | Αυτόματη κατηγοριοποίηση & tags | Από LLM, από προκαθορισμένη λίστα κατηγοριών + ελεύθερα tags |
-| 7 | Αυτόματη περίληψη | 2–3 προτάσεις, στη γλώσσα του περιεχομένου |
-| 8 | Hybrid search | Keyword (Postgres full-text) + σημασιολογική (pgvector embeddings), με φίλτρα κατηγορίας και χρόνου («τον Νοέμβριο») |
-| 9 | Ερωτήματα σε φυσική γλώσσα | Το ερώτημα αναλύεται (θέμα, τύπος, χρονικό διάστημα) και τα αποτελέσματα μπορούν να συνοδεύονται από σύντομη απάντηση |
-| 10 | Κατάσταση επεξεργασίας | Κάθε item δείχνει pending / processing / ready / failed |
-| 11 | Κανάλι καταγραφής: **Telegram bot** | Στέλνεις στο bot link, κείμενο, φωτογραφία, PDF ή φωνητικό και εμφανίζεται στο inbox |
-| 12 | Τοπική εκτέλεση | Όλα σηκώνονται με `docker compose up` |
+### In scope
+| # | Capability | Notes |
+|---|------------|-------|
+| 1 | Web inbox (dropzone) | Drag & drop a file, paste a link |
+| 2 | Links / articles | Save the URL, scrape title & main text in the background |
+| 3 | PDF | Text extraction with `pdftotext`; OCR if scanned |
+| 4 | Images / screenshots | OCR (Greek + English) with tesseract |
+| 5 | Voice notes / audio | Transcription with faster-whisper (Greek + English) |
+| 6 | Automatic categorisation & tags | By a small local chat model in Ollama (~3B, `OLLAMA_CHAT_MODEL`), from a predefined category list + free tags |
+| 7 | Automatic summary | 2–3 sentences, in the language of the content, from the Ollama chat model |
+| 8 | Hybrid search | Keyword (Postgres full-text) + semantic (pgvector embeddings, bge-m3), combined with RRF; no filters and no LLM answer inside search |
+| 9 | Natural-language queries | The query text is passed to hybrid search (no LLM query parsing in the POC) |
+| 10 | Processing status | Each item shows pending / processing / ready / failed |
+| 11 | Capture channel: **Telegram bot** (long polling) | Send the bot a link, photo, PDF or voice note and it appears in the inbox. A message containing a link counts as a link; plain text is not saved in the POC |
+| 12 | Local execution | Everything starts with `docker compose up` |
 
-### Εκτός scope (OUT) για το POC
-- **Browser extension** — μετατίθεται για μετά το POC (βλ. αιτιολόγηση παρακάτω).
-- Login / πολλαπλοί χρήστες / δικαιώματα.
-- Mobile native εφαρμογές.
+### Out of scope for the POC
+- **Browser extension** — moved to the post-POC list (see rationale below).
+- Login / multiple users / permissions.
+- Native mobile apps.
 - Viber/WhatsApp integrations.
-- Επεξεργασία βίντεο, συνημμένα email.
-- Cloud deployment, scaling, high availability (τοπικό deployment αρκεί).
-- Επεξεργασία/οργάνωση φακέλων από τον χρήστη, διαμοιρασμός.
+- Video processing, email attachments.
+- Cloud deployment, scaling, high availability (local deployment is enough).
+- User-managed folders/organisation, sharing.
+- A `text` / note input field (PO decision).
+- An LLM-generated answer in search results (PO decision).
+- Filters inside search (PO decision); category filtering is offered on the inbox list via `GET /api/items?category=`.
+- LLM query parsing.
 
-### Απόφαση καναλιού καταγραφής: Telegram bot
-Επιλέγουμε το **Telegram bot** και αφήνουμε το browser extension εκτός POC, για τους εξής λόγους:
-1. **Καλύπτει όλες τις μορφές:** από το κινητό μπορείς να στείλεις link, φωτογραφία/screenshot, PDF, φωνητικό μήνυμα και κείμενο. Ένα browser extension καλύπτει κυρίως links/σελίδες από desktop browser.
-2. **Ταιριάζει στη συμπεριφορά του προβλήματος:** «στέλνω μήνυμα στον εαυτό μου» → «στέλνω μήνυμα στο bot».
-3. **Λιγότερη δουλειά & ρίσκο:** το bot τρέχει ως απλό service με long polling, χωρίς δημόσιο URL, χωρίς packaging/store για extension, και χωρίς ειδικά δικαιώματα browser.
-4. Το extension μπορεί να προστεθεί αργότερα πάνω στο ίδιο API (`POST /api/items`).
+### Capture channel decision: Telegram bot
+Decided by Maria (PO) and Stelios (Architect): a **Telegram bot with long polling**. The browser extension goes on the post-POC list. Reasons:
+1. **Covers every format:** from a phone you can send a link, a photo/screenshot, a PDF and a voice message. A browser extension mainly covers links/pages from a desktop browser.
+2. **Matches the problem behaviour:** "I send a message to myself" becomes "I send a message to the bot".
+3. **Less work & risk:** the bot runs as a simple long-polling service, with no public URL, no extension packaging/store and no special browser permissions.
+4. The extension can be added later on top of the same API (`POST /api/items`).
+
+The bot token comes only from the environment (`TELEGRAM_BOT_TOKEN` in `.env.example`, empty value), never from code or tickets. Ilias has not approved the token yet, so the capture ticket (SCRUM-34) is blocked on that approval.
 
 ## 5. User stories
 | ID | Story |
 |----|-------|
-| US-1 | Ως χρήστης, θέλω να ρίχνω ένα link στο web inbox, ώστε να αποθηκευτεί το άρθρο με τίτλο και κείμενο. |
-| US-2 | Ως χρήστης, θέλω να ανεβάζω PDF, ώστε να μπορώ να το βρω αργότερα από το περιεχόμενό του. |
-| US-3 | Ως χρήστης, θέλω να ανεβάζω screenshot/εικόνα, ώστε το κείμενό της να διαβάζεται με OCR και να γίνεται αναζητήσιμο. |
-| US-4 | Ως χρήστης, θέλω να ανεβάζω φωνητική σημείωση, ώστε να μεταγράφεται σε κείμενο και να γίνεται αναζητήσιμη. |
-| US-5 | Ως χρήστης, θέλω κάθε item να παίρνει αυτόματα κατηγορία, tags και σύντομη περίληψη, ώστε να καταλαβαίνω τι είναι με μια ματιά. |
-| US-6 | Ως χρήστης, θέλω να βλέπω σε λίστα τι έχω αποθηκεύσει, με κατάσταση επεξεργασίας, κατηγορία και περίληψη. |
-| US-7 | Ως χρήστης, θέλω να ρωτάω σε φυσική γλώσσα (π.χ. «εκείνο το άρθρο για databases που έσωσα τον Νοέμβριο») και να βρίσκω το σωστό item στα πρώτα αποτελέσματα. |
-| US-8 | Ως χρήστης, θέλω να φιλτράρω τα αποτελέσματα ανά κατηγορία και χρονικό διάστημα. |
-| US-9 | Ως χρήστης, θέλω να στέλνω στο Telegram bot link, κείμενο, φωτογραφία, PDF ή φωνητικό και να το βλέπω στο inbox. |
-| US-10 | Ως χρήστης, θέλω να βλέπω πότε κάτι απέτυχε στην επεξεργασία και να μπορώ να το ξαναδοκιμάσω. |
+| US-1 | As a user, I want to drop a link into the web inbox so that the article is saved with its title and text. |
+| US-2 | As a user, I want to upload a PDF so that I can find it later by its content. |
+| US-3 | As a user, I want to upload a screenshot/image so that its text is read with OCR and becomes searchable. |
+| US-4 | As a user, I want to upload a voice note so that it is transcribed and becomes searchable. |
+| US-5 | As a user, I want every item to get a category, tags and a short summary automatically so that I can tell what it is at a glance. |
+| US-6 | As a user, I want to see a list of what I saved, with processing status, category and summary. |
+| US-7 | As a user, I want to ask in natural language (e.g. "that article about databases I saved in November") and find the right item among the top results. |
+| US-8 | As a user, I want to filter my inbox list by category. |
+| US-9 | As a user, I want to send the Telegram bot a link, photo, PDF or voice note and see it in the inbox. |
+| US-10 | As a user, I want to see when processing failed and be able to retry. |
 
-## 6. Κριτήρια επιτυχίας (από τη Μαρία, Product Owner)
-Με σειρά προτεραιότητας. Στις **21:00** κάθε επίπεδο βαθμολογείται **pass/fail** με **αποδεικτικά στοιχεία από το QA**. Τα επίπεδα **1 και 2 είναι το ελάχιστο** για να θεωρηθεί το POC επιτυχημένο.
+## 6. Success criteria (from Maria, Product Owner)
+In priority order. At **21:00** each level is scored **pass/fail** with **QA evidence**. Levels **1 and 2 are the minimum** for the POC to count as successful.
 
-### Επίπεδο 1 — Infra
-- [ ] \`docker compose up\` από καθαρό clone σηκώνει app, worker και Postgres+pgvector, χωρίς χειροκίνητα βήματα.
-- [ ] Το CI τρέχει lint + tests σε κάθε pull request (PR) και είναι πράσινο στο \`main\`.
-- [ ] Κανένα secret στο repo· μόνο \`.env.example\`.
+### Level 1 — Infra
+- [ ] `docker compose up` from a clean clone starts the app, the worker and Postgres+pgvector with no manual steps.
+- [ ] CI runs lint + tests on every pull request (PR) and is green on `main`.
+- [ ] No secrets in the repo; only `.env.example`.
 
-### Επίπεδο 2 — Core
-- [ ] Ένα URL ή PDF που ρίχνεται στο web UI γίνεται item με εξαγόμενο κείμενο, περίληψη και κατηγορία σε **λιγότερο από 60 δευτερόλεπτα**.
-- [ ] Τουλάχιστον **13 από 15** (10 links, 5 PDF) γίνονται ingest χωρίς σφάλμα.
-- [ ] Η κατηγορία είναι σωστή σε τουλάχιστον **8 από 10** (κρίνει το QA).
-- [ ] Η hybrid αναζήτηση σε φυσική γλώσσα (ελληνικά + αγγλικά) φέρνει το σωστό item στα **top 3** σε τουλάχιστον **8 από 10** ερωτήματα.
-- [ ] Το UI δείχνει λίστα inbox, λεπτομέρεια item και αναζήτηση.
+### Level 2 — Core
+- [ ] A URL or PDF dropped in the web UI becomes an item with extracted text, summary and category in **under 60 seconds**.
+- [ ] At least **13 of 15** (10 links, 5 PDFs) ingest without error.
+- [ ] The category is correct for at least **8 of 10** (judged by QA).
+- [ ] Natural-language hybrid search (Greek + English) has the right item in the **top 3** for at least **8 of 10** queries.
+- [ ] The UI shows the inbox list, item detail and search.
 
-### Επίπεδο 3 — OCR
-- [ ] Για **5 screenshots**, το κείμενο εξάγεται και γίνεται αναζητήσιμο, και τουλάχιστον **4** βρίσκονται με μια λέξη που περιέχουν.
+### Level 3 — OCR
+- [ ] For **5 screenshots**, text is extracted and searchable, and at least **4** are found by a word they contain.
 
-### Επίπεδο 4 — Whisper
-- [ ] Για **3 clips** διάρκειας έως 1 λεπτού, η μεταγραφή αποθηκεύεται και κάθε clip βρίσκεται με μια φράση που ειπώθηκε.
+### Level 4 — Whisper
+- [ ] For **3 clips** up to 1 minute, the transcript is stored and each clip is found by a spoken phrase.
 
-### Επίπεδο 5 — Capture channel
-- [ ] Ένα κανάλι καταγραφής (ορισμένο στο ADR-0001: Telegram bot) φέρνει ένα item στο inbox από άκρη σε άκρη, και αυτό παρουσιάζεται σε demo.
+### Level 5 — Capture channel
+- [ ] A message with a link, file or voice note sent to the Telegram bot appears as an item in the inbox end to end, shown in a successful demo.
 
-## 7. Σενάριο demo (περίπου 10 λεπτά)
-1. **Εκκίνηση:** `docker compose up`, ανοίγουμε το web inbox στο http://localhost:3000. (επίπεδο 1)
-2. **Link:** επικολλάμε ένα άρθρο για databases. Βλέπουμε `processing` → `ready`, με τίτλο, κατηγορία «Τεχνολογία», tags και περίληψη. (US-1, US-5)
-3. **PDF:** ρίχνουμε ένα PDF συνταγής. Γίνεται `ready` με κατηγορία «Συνταγές». (US-2)
-4. **Screenshot:** ρίχνουμε screenshot με ελληνικό κείμενο. Δείχνουμε το κείμενο που έβγαλε το OCR. (US-3)
-5. **Φωνητικό:** ανεβάζουμε φωνητική σημείωση για μια ταινία. Δείχνουμε τη μεταγραφή. (US-4)
-6. **Telegram:** από το κινητό στέλνουμε στο bot ένα link, μια φωτογραφία και ένα φωνητικό. Εμφανίζονται στο web inbox. (US-9, επίπεδο 5)
-7. **Λίστα:** φιλτράρουμε τη λίστα ανά κατηγορία. (US-6, US-8)
-8. **Αναζήτηση:** ρωτάμε «βρες μου εκείνο το άρθρο για databases που είχα σώσει τον Νοέμβριο» — το σωστό άρθρο εμφανίζεται πρώτο, με σύντομη απάντηση. Δοκιμάζουμε και 2–3 ακόμη ερωτήματα από τη λίστα των 10. (US-7, επίπεδο 2)
-9. **Σφάλμα:** δείχνουμε ένα item που απέτυχε (π.χ. μη προσβάσιμο URL) με κουμπί «Επανάληψη». (US-10)
-10. **Κλείσιμο:** αποτελέσματα pass/fail ανά επίπεδο (1–5) με αποδεικτικά QA.
+## 7. Demo script (about 10 minutes)
+1. **Start:** `docker compose up`, open the web inbox at http://localhost:3000. (level 1)
+2. **Link:** paste an article about databases. Watch `processing` → `ready`, with title, category "Technology", tags and summary. (US-1, US-5)
+3. **PDF:** drop a recipe PDF. It becomes `ready` with category "Recipes". (US-2)
+4. **Screenshot:** drop a screenshot with Greek text. Show the text produced by OCR. (US-3)
+5. **Voice note:** upload a voice note about a movie. Show the transcript. (US-4)
+6. **Telegram:** from a phone, send the bot a link, a photo and a voice note. They appear in the web inbox. (US-9, level 5; requires the approved bot token)
+7. **List:** filter the list by category. (US-6, US-8)
+8. **Search:** ask "find that article about databases I saved in November" — the right article appears in the top 3. Try 2–3 more queries from the list of 10. (US-7, level 2)
+9. **Failure:** show a failed item (e.g. unreachable URL) with a "Retry" button. (US-10)
+10. **Close:** pass/fail results per level (1–5) with QA evidence.
 
-## 8. Ανοιχτά θέματα για τον Ηλία
-- Συμφωνείς με την επιλογή Telegram bot αντί για browser extension στο POC;
-- Ποιοι πάροχοι AI είναι διαθέσιμοι (π.χ. API key για OpenAI); Εναλλακτικά τρέχουμε τοπικά μοντέλα (βλ. ADR-0001).
-- Θέλεις συγκεκριμένες κατηγορίες (π.χ. Άρθρα, Συνταγές, Ταινίες/Σειρές, Ιδέες, Δουλειά, Προσωπικά);
+## 8. Open questions for Ilias
+- Approval of the Telegram bot token (`TELEGRAM_BOT_TOKEN`) — blocks SCRUM-34.
+- Do you want specific categories (e.g. Articles, Recipes, Movies/Series, Ideas, Work, Personal)?
