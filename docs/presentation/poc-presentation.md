@@ -115,8 +115,8 @@ About 10 minutes, on local `docker compose`. *Source: poc-scope §7, test-strate
 | 5 | Upload a voice note about a film (`voice-01`): transcript shown | L4 |
 | 6 | From a phone, send a link, a photo and a voice note to the Telegram bot: they appear in the web inbox. *Depends on the Telegram bot token, pending approval.* | L5 |
 | 7 | Filter the list by category | demo |
-| 8 | Natural-language search: the databases article plus 2–3 of the 10 fixture queries (`qa/fixtures/queries.json`), e.g. "the Kakogiannis film with Melina Mercouri" and "how do ETag and Cache-Control headers work" | L2 search |
-| 9 | Show a failed item and retry it | demo |
+| 8 | Natural-language search: the databases article plus 2–3 of the 10 fixture queries (`qa/fixtures/queries.json`), e.g. "η ταινία του Κακογιάννη με τη Μελίνα Μερκούρη" and "how do ETag and Cache-Control headers work" | L2 search |
+| 9 | *Nice-to-have:* show a failed item and retry it | demo |
 | 10 | Pass/fail per level from QA evidence (SCRUM-47) | SCRUM-47 |
 
 ---
@@ -128,7 +128,7 @@ Scored pass/fail at 21:00 with QA evidence. L1 and L2 are the minimum for succes
 | Level | Criteria |
 |---|---|
 | **L1 — Infra** | `docker compose up` from a clean clone starts the app, the worker and Postgres+pgvector with no manual steps. · CI runs lint + tests on every PR and is green on `main`. · No secrets in the repo; only `.env.example`. |
-| **L2 — Core** | A URL or PDF dropped in the web UI becomes an item with extracted text, summary and category in under 60 seconds. · At least 13 of 15 (10 links, 5 PDFs) ingest without error. · The category is correct for at least 8 of 10 (judged by QA). · Natural-language hybrid search (Greek + English) has the right item in the top 3 for at least 8 of 10 queries. · The UI shows the inbox list, item detail and search. |
+| **L2 — Core** | A URL or PDF dropped in the web UI becomes an item with extracted text, summary and category in under 60 seconds. · At least 13 of 15 (10 links, 5 PDFs) ingest without error. · The category is correct for at least 8 of the 10 links (measured on links only, judged by QA). · Natural-language hybrid search (Greek + English) has the right item in the top 3 for at least 8 of 10 queries. · The UI shows the inbox list, item detail and search. |
 | **L3 — OCR** | For 5 screenshots, text is extracted and searchable, and at least 4 are found by a word they contain. |
 | **L4 — Whisper** | For 3 clips up to 1 minute, the transcript is stored and each clip is found by a spoken phrase. |
 | **L5 — Capture channel** | A message with a link, file or voice note sent to the Telegram bot appears as an item in the inbox end to end, shown in a successful demo. |
