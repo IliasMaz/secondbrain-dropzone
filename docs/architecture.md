@@ -16,7 +16,7 @@ flowchart LR
   subgraph DockerCompose[docker-compose]
     FE[frontend<br/>React + Vite SPA<br/>proxy / nginx]
     BOT[telegram-bot<br/>PHP / Laravel<br/>long polling]
-    API[app (REST API)<br/>PHP 8.3 Laravel]
+    API["app (REST API)<br/>PHP 8.3 Laravel"]
     Q[(postgres<br/>Laravel jobs table)]
     W[worker<br/>Laravel queue worker<br/>tesseract + pdftotext]
     DB[(postgres 17<br/>+ pgvector)]
