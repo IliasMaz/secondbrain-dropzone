@@ -28,10 +28,11 @@ return new class extends Migration
             $table->text('error')->nullable();
             $table->timestampsTz();
 
+            // Nullable while pending/processing; no default. Restrict category deletes.
             $table->foreign('category_id')
                 ->references('id')
                 ->on('categories')
-                ->nullOnDelete();
+                ->restrictOnDelete();
         });
 
         DB::statement('ALTER TABLE items ADD COLUMN embedding vector(1024)');

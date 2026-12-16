@@ -65,7 +65,7 @@ Composite primary key `(item_id, tag_id)`. Index on `tag_id`.
 | `mime_type` | `text` | nullable |
 | `raw_text` | `text` | extracted text / OCR / transcript |
 | `summary` | `text` | nullable |
-| `category_id` | `uuid` | FK → `categories(id)` ON DELETE SET NULL |
+| `category_id` | `uuid` nullable | FK → `categories(id)` ON DELETE RESTRICT; null while pending/processing; no default |
 | `error` | `text` | failure message when `status = 'failed'` |
 | `embedding` | `vector(1024)` | nullable until the embed job runs |
 | `created_at` / `updated_at` | `timestamptz` | |
@@ -84,9 +84,40 @@ Shipped by the SCRUM-15 skeleton migration `0001_01_01_000002_create_jobs_table`
 
 ## Search (SCRUM-28)
 
-Added in a follow-up migration on branch `SCRUM-28-search-indexes`:
+Migration `2026_12_16_181000_add_search_indexes_and_hybrid_search`:
 
-- Custom text search configuration `public.dz_mixed` (unaccent + `english_stem` / `greek_stem`)
-- Generated `items.search_vector` + GIN index
-- HNSW index on `items.embedding` (cosine, `m=16`, `ef_construction=64`)
-- SQL function `hybrid_search(query_text, query_embedding, limit, mode)` with RRF (`k=60`)
+### Text search configuration `public.dz_mixed`
+
+- `COPY = simple`
+- `asciiword`, `asciihword`, `hword_asciipart` → `unaccent`, `english_stem`
+- `word`, `hword`, `hword_part` → `unaccent`, `greek_stem`
+
+### `items.search_vector`
+
+Generated stored `tsvector`:
+
+```sql
+setweight(to_tsvector('public.dz_mixed'::regconfig, coalesce(title,'')), 'A')
+|| setweight(to_tsvector('public.dz_mixed'::regconfig, coalesce(summary,'')), 'B')
+|| setweight(to_tsvector('public.dz_mixed'::regconfig, left(coalesce(raw_text,''), 500000)), 'C')
+```
+
+`left(..., 500000)` avoids the 1MB tsvector limit on huge PDFs.
+
+Indexes:
+
+- GIN on `search_vector`
+- HNSW on `embedding` using `vector_cosine_ops` with `(m = 16, ef_construction = 64)`
+
+### `hybrid_search(query_text, query_embedding, result_limit, mode)`
+
+Returns `(item_id, keyword_rank, semantic_rank, score)`.
+
+- Modes: `hybrid` | `keyword` | `vector` (other modes return no rows)
+- Only `status = 'ready'` items
+- Keyword leg: `websearch_to_tsquery('public.dz_mixed', query_text)`, top 50 by `ts_rank_cd`
+- Vector leg (when `query_embedding` is not null and mode is `hybrid`/`vector`): top 50 by `embedding <=> query_embedding`
+- Fusion: Reciprocal Rank Fusion with `k = 60`
+- Ordered by `score DESC`, then `created_at DESC`, then `id`
+
+EmbeddingProvider / Ollama HTTP client / embed queue job are owned by the backend (Giorgos, SCRUM-22), not this migration.

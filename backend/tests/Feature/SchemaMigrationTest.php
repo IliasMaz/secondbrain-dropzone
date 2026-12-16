@@ -144,8 +144,13 @@ it('enforces status, type, link url, slug format, and case-insensitive tag uniqu
     ]))->toThrow(QueryException::class);
 });
 
-it('cascades item_tags deletes and nulls category_id on category delete', function () {
+it('cascades item_tags deletes and restricts category delete while referenced', function () {
     $categoryId = DB::table('categories')->where('slug', 'technology')->value('id');
+
+    // category_id stays null while processing.
+    $pendingId = insertItem(['category_id' => null, 'status' => 'pending']);
+    expect(DB::table('items')->where('id', $pendingId)->value('category_id'))->toBeNull();
+
     $itemId = insertItem(['category_id' => $categoryId, 'status' => 'ready']);
 
     $tagId = (string) str()->uuid();
@@ -175,17 +180,23 @@ it('cascades item_tags deletes and nulls category_id on category delete', functi
         'tag_id' => $tagId,
     ]);
 
+    expect(fn () => DB::table('categories')->where('id', $categoryId)->delete())
+        ->toThrow(QueryException::class);
+
     DB::table('items')->where('id', $itemId)->delete();
     expect(DB::table('item_tags')->where('tag_id', $tagId)->exists())->toBeFalse();
 
-    $itemId = insertItem(['category_id' => $categoryId, 'status' => 'ready']);
     DB::table('categories')->where('id', $categoryId)->delete();
-    expect(DB::table('items')->where('id', $itemId)->value('category_id'))->toBeNull();
+    expect(DB::table('categories')->where('id', $categoryId)->exists())->toBeFalse();
 });
 
 it('rolls back domain migrations cleanly and re-migrates', function () {
-    // Roll back the four SCRUM-18 domain migrations (queue/users stay from earlier batches).
-    Artisan::call('migrate:rollback', ['--step' => 4, '--force' => true]);
+    // SCRUM-18 adds 4 domain migrations; SCRUM-28 adds a 5th search migration on top.
+    $steps = file_exists(database_path('migrations/2026_12_16_181000_add_search_indexes_and_hybrid_search.php'))
+        ? 5
+        : 4;
+
+    Artisan::call('migrate:rollback', ['--step' => $steps, '--force' => true]);
 
     foreach (['categories', 'tags', 'item_tags', 'items'] as $table) {
         expect(tableExists($table))->toBeFalse("Expected {$table} to be removed");
@@ -193,6 +204,10 @@ it('rolls back domain migrations cleanly and re-migrates', function () {
 
     expect(extensionExists('vector'))->toBeFalse();
     expect(extensionExists('unaccent'))->toBeFalse();
+    expect(DB::selectOne("
+        select 1 as ok from pg_ts_config
+        where cfgname = 'dz_mixed' and cfgnamespace = 'public'::regnamespace
+    "))->toBeNull();
 
     Artisan::call('migrate', ['--force' => true]);
 
