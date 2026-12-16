@@ -74,13 +74,13 @@ Troubleshooting:
 
 ## Run the app
 
-You can also run the API and the SPA on the host. Generate `API_TOKEN` and put the same value in `backend/.env` and `frontend/.env`:
+You can also run the API and the SPA on the host. `API_TOKEN` is empty by default. You must generate one and put the same value in `backend/.env` and `frontend/.env`. `DB_PASSWORD` is empty by default too; set it to your local Postgres password. Do not commit `.env`.
 
 ```bash
 openssl rand -hex 32
 ```
 
-Postgres must already be running. Set `DB_PASSWORD` in `backend/.env` to that database's password.
+Postgres must already be running and must match `DB_HOST`, `DB_PORT`, `DB_DATABASE`, and `DB_USERNAME`. Set `DB_PASSWORD` to that database's password.
 
 ### Backend
 

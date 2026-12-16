@@ -27,6 +27,7 @@ echo "Checking commits on ${head_ref} that are not in ${base_ref}."
 
 git fetch origin "${base_ref}"
 
+# Merge commits are excluded so merging main, or a parent ticket branch, does not fail this check.
 mapfile -t subjects < <(git log --no-merges --format=%s "origin/${base_ref}..HEAD")
 
 if [[ ${#subjects[@]} -eq 0 ]]; then

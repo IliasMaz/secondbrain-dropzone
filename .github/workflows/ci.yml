@@ -22,7 +22,7 @@ jobs:
         env:
           POSTGRES_DB: secondbrain
           POSTGRES_USER: secondbrain
-          POSTGRES_PASSWORD: secondbrain
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5432:5432
         options: >-
@@ -45,19 +45,22 @@ jobs:
           restore-keys: ${{ runner.os }}-composer-
       - name: Install PHP dependencies
         run: composer install --prefer-dist --no-progress --no-interaction
+      - name: Generate application key
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force --no-interaction
       - name: Pint
         run: vendor/bin/pint --test
       - name: Pest
         run: vendor/bin/pest --coverage --coverage-clover=coverage/clover.xml
         env:
-          APP_KEY: base64:2fl+Ktvkfl+FnRdapvB6YwM6l2wXqHj1f3k4mN5pQ8s=
           API_TOKEN: test-token
           DB_CONNECTION: pgsql
           DB_HOST: 127.0.0.1
           DB_PORT: "5432"
           DB_DATABASE: secondbrain
           DB_USERNAME: secondbrain
-          DB_PASSWORD: secondbrain
+          DB_PASSWORD: ""
       - uses: actions/upload-artifact@v4
         with:
           name: backend-coverage

@@ -49,7 +49,7 @@ npm ci && npm run lint && npm run typecheck && npm test -- --coverage && npm run
 | --- | --- |
 | Pint prints a file path | `cd backend && vendor/bin/pint` then commit |
 | Pest assertion failure | `cd backend && composer test` and fix the test or the code |
-| `No application encryption key` | `APP_KEY` must be set. `phpunit.xml` already sets a test key |
+| `No application encryption key` | CI copies `.env.example` to `.env` and runs `php artisan key:generate`. Do the same locally |
 | Database connection error | Export `DB_CONNECTION=pgsql` and the `DB_*` values from `.env.example`, with Postgres listening on `127.0.0.1:5432` |
 
 ## frontend
