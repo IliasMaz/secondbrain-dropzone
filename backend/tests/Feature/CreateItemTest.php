@@ -113,6 +113,25 @@ it('stores an uploaded file using the detected extension', function (string $nam
     'audio' => ['note.mp3', 'audio/mpeg', 'audio', 'mp3'],
 ]);
 
+it('accepts a webm file detected as video/webm as audio', function () {
+    prepareItemSchema();
+    Queue::fake();
+    Storage::fake('uploads');
+
+    $file = UploadedFile::fake()->create('note.webm', 20, 'video/webm');
+
+    $this->withToken('test-token')->post('/api/items', [
+        'file' => $file,
+    ], ['Accept' => 'application/json'])
+        ->assertStatus(202)
+        ->assertJsonPath('data.type', 'audio');
+
+    $item = Item::query()->first();
+    expect($item->type)->toBe(ItemType::Audio)
+        ->and($item->mime_type)->toBe('video/webm');
+    Queue::assertPushed(ExtractItem::class);
+});
+
 function prepareItemSchema(): void
 {
     if (config('database.default') !== 'pgsql') {

@@ -37,6 +37,8 @@ The item id is a UUID. `category` is a slug or `null`. `tags` is a list of names
 
 Response status is `202`. The ingestion chain is queued. Files are stored on the `uploads` disk. The stored extension comes from the detected MIME type, not the client filename. Max size is `UPLOAD_MAX_KILOBYTES` (default 20480).
 
+Accepted file types: `application/pdf` (type `pdf`); `image/jpeg`, `image/png`, `image/webp`, `image/gif` (type `image`); `audio/mpeg`, `audio/wav`, `audio/x-wav`, `audio/mp4`, `audio/webm`, `audio/ogg`, `audio/aac`, `audio/x-m4a` (type `audio`). A file detected as `video/webm` is also type `audio` and is transcribed the same way as `audio/webm`.
+
 ## Timeouts
 
 Each pipeline job has `$timeout = 180`. A chat call times out at 60 seconds and runs at most twice (the category retry). Whisper times out at 120 seconds. `DB_QUEUE_RETRY_AFTER` defaults to 200 so the database queue does not retry a job that is still running.

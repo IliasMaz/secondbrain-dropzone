@@ -17,6 +17,7 @@ enum ItemType: string
 
         return match (true) {
             $mime === 'application/pdf' => self::Pdf,
+            $mime === 'video/webm' => self::Audio,
             str_starts_with($mime, 'image/') => self::Image,
             str_starts_with($mime, 'audio/') => self::Audio,
             default => throw new \InvalidArgumentException("Unsupported file type [{$mime}]."),

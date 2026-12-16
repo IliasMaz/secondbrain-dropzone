@@ -24,6 +24,7 @@ class StoreItemRequest extends FormRequest
         'audio/x-wav',
         'audio/mp4',
         'audio/webm',
+        'video/webm',
         'audio/ogg',
         'audio/aac',
         'audio/x-m4a',
