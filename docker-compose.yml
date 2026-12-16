@@ -1,0 +1,125 @@
+name: secondbrain
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-secondbrain}
+      POSTGRES_USER: ${DB_USERNAME:-secondbrain}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secondbrain}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-secondbrain} -d ${DB_DATABASE:-secondbrain}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  app:
+    build:
+      context: ./backend
+    image: secondbrain-backend:local
+    mem_limit: 256m
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment: &backend_env
+      APP_NAME: ${APP_NAME:-SecondBrain}
+      APP_ENV: ${APP_ENV:-local}
+      APP_KEY: ${APP_KEY:-}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: ${APP_URL:-http://127.0.0.1:8000}
+      API_TOKEN: ${API_TOKEN:-change-me}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-secondbrain}
+      DB_USERNAME: ${DB_USERNAME:-secondbrain}
+      DB_PASSWORD: ${DB_PASSWORD:-secondbrain}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      WHISPER_BASE_URL: ${WHISPER_BASE_URL:-http://whisper:8000}
+      UPLOAD_DIR: /var/www/html/storage/app/uploads
+      CACHE_STORE: database
+      SESSION_DRIVER: database
+    volumes:
+      - uploads:/var/www/html/storage/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    image: secondbrain-backend:local
+    mem_limit: 384m
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=120"]
+    environment: *backend_env
+    volumes:
+      - uploads:/var/www/html/storage/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_started
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    mem_limit: 2g
+    environment:
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-bge-m3}
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        ollama serve &
+        pid=$$!
+        i=0
+        until ollama list >/dev/null 2>&1; do
+          i=$$((i + 1))
+          if [ "$$i" -ge 60 ]; then
+            echo "ollama did not become ready" >&2
+            exit 1
+          fi
+          sleep 1
+        done
+        ollama pull "$${OLLAMA_MODEL:-bge-m3}"
+        wait $$pid
+
+  whisper:
+    build:
+      context: ./whisper
+    mem_limit: 1g
+    environment:
+      WHISPER_MODEL: ${WHISPER_MODEL:-base}
+      WHISPER_DEVICE: cpu
+      WHISPER_COMPUTE_TYPE: int8
+      WHISPER_DOWNLOAD_ROOT: /models
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - whisper-models:/models
+
+  frontend:
+    build:
+      context: ./frontend
+    mem_limit: 128m
+    ports:
+      - "127.0.0.1:3000:80"
+    environment:
+      API_TOKEN: ${API_TOKEN:-change-me}
+    depends_on:
+      - app
+
+volumes:
+  pgdata:
+  uploads:
+  ollama:
+  whisper-models:

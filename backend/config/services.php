@@ -41,4 +41,12 @@ return [
         'token' => env('API_TOKEN'),
     ],
 
+    'ollama' => [
+        'base_url' => env('OLLAMA_BASE_URL', 'http://127.0.0.1:11434'),
+    ],
+
+    'whisper' => [
+        'base_url' => env('WHISPER_BASE_URL', 'http://127.0.0.1:8001'),
+    ],
+
 ];
