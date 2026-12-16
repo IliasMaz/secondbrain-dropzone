@@ -1,184 +1,169 @@
-# Αρχιτεκτονική — SecondBrain Dropzone
+# Architecture — SecondBrain Dropzone
 
-- Συντάκτης: Στέλιος (Architect)
-- Απόφαση: [ADR-0001](adr/0001-architecture-and-stack.md)
+- Author: Stelios (Architect)
+- Decision: [ADR-0001](adr/0001-architecture-and-stack.md)
 - Scope: [docs/poc-scope.md](poc-scope.md)
 
-## 1. Επισκόπηση
-Μονολιθικό backend σε Python με ξεχωριστά processes (API, worker, Telegram bot), μία βάση PostgreSQL + pgvector, Redis ως ουρά, και frontend σε Next.js. Όλα τρέχουν τοπικά με docker-compose.
+## 1. Overview
+PHP Laravel backend with separate processes (API, Laravel queue worker, Telegram bot), one PostgreSQL 17 + pgvector database that also holds the queue (database driver, no Redis), a faster-whisper sidecar, Ollama for the chat model and embeddings, and a React (Vite SPA) frontend. Stack per Ilias's binding decision and Stelios's locked details (ADR-0001). Everything runs locally with docker-compose.
 
 ## 2. Components
 
 ```mermaid
 flowchart LR
-  User((Χρήστης))
+  User((User))
   TG[Telegram]
   subgraph DockerCompose[docker-compose]
-    FE[frontend<br/>Next.js]
-    BOT[telegram-bot<br/>python-telegram-bot<br/>long polling]
-    API[api<br/>FastAPI]
-    Q[(redis<br/>RQ queue)]
-    W[worker<br/>RQ worker<br/>ingestion pipeline]
-    DB[(postgres 16<br/>+ pgvector)]
+    FE[frontend<br/>React + Vite SPA<br/>proxy / nginx]
+    BOT[telegram-bot<br/>PHP / Laravel<br/>long polling]
+    API[api<br/>PHP 8.3 Laravel]
+    Q[(postgres<br/>Laravel jobs table)]
+    W[worker<br/>Laravel queue worker<br/>tesseract + pdftotext]
+    DB[(postgres 17<br/>+ pgvector)]
     FS[(file volume<br/>/data/uploads)]
-    OLL[ollama<br/>προαιρετικό]
+    OLL[ollama<br/>~3B chat model + bge-m3]
+    WH[whisper sidecar<br/>faster-whisper HTTP]
   end
-  subgraph Providers[Πάροχοι AI]
-    LLM[LLM<br/>OpenAI ή Ollama]
-    EMB[Embeddings<br/>OpenAI ή Ollama]
-    WH[faster-whisper<br/>τοπικά]
-    OCR[Tesseract OCR<br/>τοπικά]
-  end
-  WEB[Ιστότοποι / άρθρα]
+  WEB[Websites / articles]
 
   User --> FE
   User --> TG
   TG <--> BOT
-  FE -->|REST /api| API
-  BOT -->|REST /api| API
-  API -->|αποθήκευση αρχείων| FS
+  FE -->|REST /api + bearer token<br/>added by Vite proxy / nginx| API
+  BOT -->|REST /api + bearer token| API
+  API -->|store files| FS
   API -->|insert item pending| DB
-  API -->|enqueue job| Q
+  API -->|Bus::chain jobs| Q
   Q --> W
-  W -->|ανάγνωση αρχείων| FS
+  W -->|read files| FS
   W -->|scraping| WEB
-  W --> WH
-  W --> OCR
-  W --> LLM
-  W --> EMB
-  W -->|κείμενο, κατηγορία, περίληψη, vectors, status| DB
-  LLM -.-> OLL
-  EMB -.-> OLL
-  API -->|hybrid search| DB
-  API -->|ανάλυση ερωτήματος + απάντηση| LLM
-  API -->|embedding ερωτήματος| EMB
+  W -->|HTTP| WH
+  W -->|HTTP| OLL
+  W -->|text, category, summary, embedding, status| DB
+  API -->|hybrid_search| DB
+  API -->|query embedding| OLL
 ```
 
-| Component | Τεχνολογία | Ευθύνη |
-|-----------|------------|--------|
-| frontend | Next.js, React, TypeScript | Dropzone (αρχεία/links/κείμενο), λίστα & λεπτομέρεια items με status, αναζήτηση σε φυσική γλώσσα, φίλτρα |
-| api | FastAPI | REST API: δημιουργία items, upload, λίστα, λεπτομέρεια, retry, αναζήτηση· αποθηκεύει αρχεία και βάζει jobs στην ουρά |
-| redis | Redis 7 | Ουρά RQ |
-| worker | Python, RQ | Pipeline επεξεργασίας: extract → enrich → embed → index |
-| telegram-bot | python-telegram-bot | Λαμβάνει link/κείμενο/φωτογραφία/PDF/φωνητικό και τα στέλνει στο API |
-| db | PostgreSQL 16 + pgvector | Items, κείμενο, κατηγορίες, tags, `tsvector`, embeddings, jobs/status |
-| file volume | Docker volume | Αρχικά αρχεία (PDF, εικόνες, ήχος) |
-| LLM | OpenAI `gpt-4o-mini` ή Ollama | Κατηγοριοποίηση, tags, περίληψη, ανάλυση ερωτήματος, σύντομη απάντηση |
-| Embeddings | OpenAI `text-embedding-3-small` ή Ollama `nomic-embed-text` | Vectors για περιεχόμενο και ερωτήματα |
-| Whisper | faster-whisper (τοπικά) | Transcription ήχου |
-| OCR | Tesseract ell+eng (τοπικά) | Κείμενο από εικόνες/screenshots και σκαναρισμένα PDF |
+| Component | Technology | Responsibility |
+|-----------|------------|----------------|
+| frontend | React + Vite (Node 22), TypeScript; Vite proxy / nginx | Dropzone (files/links), inbox list & item detail with status, natural-language search; proxy adds the bearer token |
+| api | PHP 8.3 Laravel | REST API: create items, upload, list (`?category=`), detail, retry, search; stores files and dispatches the job chain |
+| queue | Laravel database queue (`jobs` table in PostgreSQL) | Ingestion job queue |
+| worker | Laravel `queue:work` (with tesseract + pdftotext) | `Bus::chain`: extract → summarize/categorize → embed |
+| telegram-bot | PHP (Laravel artisan command), long polling | Receives link/photo/PDF/voice note and sends it to the API |
+| db | PostgreSQL 17 + pgvector (`pgvector/pgvector:pg17`) | Items (with `embedding vector(1024)`), categories, tags, `tsvector`, `hybrid_search()` function, jobs/status |
+| file volume | Docker volume | Original files (PDF, images, audio) |
+| chat model | Ollama, small ~3B model (`OLLAMA_CHAT_MODEL`) | Categorisation, tags, summary |
+| embeddings | Ollama `bge-m3` (1024 dimensions), embeddings only | Vectors for items and queries |
+| whisper | faster-whisper sidecar (HTTP), local | Audio transcription |
+| OCR / PDF | tesseract CLI ell+eng and pdftotext in the worker image | Text from images/screenshots, scanned PDFs and PDFs |
 
-## 3. Ροή δεδομένων: ingestion
+## 3. Data flow: ingestion
 
 ```mermaid
 sequenceDiagram
   autonumber
-  actor U as Χρήστης
+  actor U as User
   participant C as Web inbox / Telegram bot
   participant A as API
   participant F as File volume
   participant D as Postgres
-  participant Q as Redis (RQ)
-  participant W as Worker
-  participant P as Πάροχοι (scraper, OCR, Whisper, LLM, Embeddings)
+  participant Q as Queue (Laravel jobs table)
+  participant W as Laravel queue worker
+  participant P as Tools (scraper, pdftotext, tesseract, faster-whisper, Ollama)
 
-  U->>C: link / PDF / εικόνα / ήχος / κείμενο
-  C->>A: POST /api/items (url ή multipart αρχείο)
-  A->>A: εντοπισμός τύπου (link, pdf, image, audio, note)
-  opt αρχείο
-    A->>F: αποθήκευση αρχικού αρχείου
+  U->>C: link / PDF / image / audio
+  C->>A: POST /api/items (url or multipart file) + bearer token
+  A->>A: detect type (link, pdf, image, audio)
+  opt file
+    A->>F: store original file
   end
   A->>D: INSERT item (status = pending)
-  A->>Q: enqueue ingest(item_id)
+  A->>Q: Bus::chain(extract, summarize/categorize, embed)
   A-->>C: 201 {id, status: pending}
-  Q->>W: ingest(item_id)
+  Q->>W: extract
   W->>D: status = processing
-  W->>P: extract ανά τύπο (trafilatura / pypdf / Tesseract / faster-whisper)
-  P-->>W: κείμενο (+ τίτλος)
-  W->>P: LLM: κατηγορία, tags, περίληψη
-  W->>P: Embeddings: chunks → vectors
-  W->>D: αποθήκευση κειμένου, tsvector, κατηγορίας, περίληψης, embeddings
+  W->>P: extract by type (readability PHP / pdftotext / tesseract CLI / faster-whisper sidecar)
+  P-->>W: text (+ title)
+  Q->>W: summarize/categorize
+  W->>P: Ollama chat model: category, tags, summary
+  Q->>W: embed
+  W->>P: Ollama bge-m3: one embedding per item
+  W->>D: store text, tsvector, category, summary, items.embedding
   W->>D: status = ready
-  alt σφάλμα
-    W->>D: status = failed + μήνυμα σφάλματος
+  alt error in any job
+    W->>D: status = failed + error
   end
-  C->>A: GET /api/items (polling status)
-  A-->>C: λίστα με status / κατηγορία / περίληψη
+  C->>A: GET /api/items (poll status)
+  A-->>C: list with status / category / summary
 ```
 
-Καταστάσεις item: `pending → processing → ready | failed`. Το `POST /api/items/{id}/retry` ξαναβάζει ένα `failed` item στην ουρά.
+Item statuses: `pending → processing → ready | failed`. `POST /api/items/{id}/retry` re-dispatches the chain for a `failed` item.
 
-## 4. Ροή δεδομένων: αναζήτηση
+## 4. Data flow: search
 
 ```mermaid
 sequenceDiagram
   autonumber
-  actor U as Χρήστης
+  actor U as User
   participant FE as Frontend
   participant A as API
-  participant L as LLM
-  participant E as Embeddings
+  participant E as Ollama (bge-m3)
   participant D as Postgres + pgvector
 
-  U->>FE: «βρες μου εκείνο το άρθρο για databases που είχα σώσει τον Νοέμβριο»
+  U->>FE: "find that article about databases I saved in November"
   FE->>A: POST /api/search {query}
-  A->>L: ανάλυση ερωτήματος
-  L-->>A: {topic: "databases", type: link, date_from: 2026-11-01, date_to: 2026-11-30}
-  par Keyword
-    A->>D: full-text search (tsvector, ts_rank) + φίλτρα
-    D-->>A: top-K keyword
-  and Semantic
-    A->>E: embedding του θέματος/ερωτήματος
-    E-->>A: vector
-    A->>D: vector search (cosine, HNSW) + φίλτρα
-    D-->>A: top-K semantic
-  end
-  A->>A: Reciprocal Rank Fusion (RRF)
-  opt
-    A->>L: σύντομη απάντηση με βάση τα top αποτελέσματα
-  end
-  A-->>FE: αποτελέσματα (τίτλος, κατηγορία, περίληψη, ημερομηνία, score) + απάντηση
-  FE-->>U: λίστα αποτελεσμάτων
+  A->>E: embed query text
+  E-->>A: query_embedding vector(1024)
+  A->>D: SELECT * FROM hybrid_search(query_text, query_embedding, limit, mode)
+  Note over D: keyword (tsvector, unaccent+greek_stem+english_stem)<br/>+ vector (cosine, HNSW), combined with RRF
+  D-->>A: ranked items
+  A-->>FE: results (title, category, summary, date, score)
+  FE-->>U: result list
 ```
 
-RRF: για κάθε αποτέλεσμα, `score = Σ 1 / (k + rank_i)` με `k = 60`, όπου `rank_i` είναι η θέση του στη λίστα keyword και στη λίστα semantic.
+RRF: for each result, `score = sum 1 / (k + rank_i)` with `k = 60`, where `rank_i` is its rank in the keyword list and in the vector list. Per PO decision there is no LLM answer and no filters inside search (post-POC).
 
-## 5. Μοντέλο δεδομένων (πρώτη εκδοχή, οριστικοποιείται από τη Δήμητρα)
-- `items`: `id`, `source` (web | telegram), `type` (link | pdf | image | audio | note), `url`, `file_path`, `mime_type`, `title`, `raw_text`, `summary`, `category_id`, `status`, `error_message`, `search_vector tsvector`, `created_at`, `processed_at`.
+## 5. Data model (owned by Dimitra)
+- `items`: `id`, `source` (web | telegram), `type` (link | pdf | image | audio), `url`, `file_path`, `mime_type`, `title`, `raw_text`, `summary`, `category_id`, `status` (pending | processing | ready | failed), `error`, `search_vector tsvector`, `embedding vector(1024)`, `created_at`, `processed_at`.
 - `categories`: `id`, `name`.
-- `tags` / `item_tags`: πολλά-προς-πολλά.
-- `item_chunks`: `id`, `item_id`, `chunk_index`, `content`, `embedding vector(1536)`.
-- Indexes: GIN στο `search_vector`, HNSW στο `embedding`, btree στο `created_at`, `status`, `category_id`.
+- `tags` / `item_tags`: many-to-many.
+- No chunks table: one embedding per item in `items.embedding`.
+- Laravel queue tables: `jobs`, `failed_jobs`.
+- Indexes (SCRUM-28): GIN on `search_vector` with the custom text search configuration (unaccent + greek_stem + english_stem), HNSW on `embedding`; btree on `created_at`, `status`, `category_id`.
+- SQL function (SCRUM-28): `hybrid_search(query_text, query_embedding, limit, mode)` with RRF.
 
-## 6. API (αρχικό συμβόλαιο)
-| Μέθοδος | Διαδρομή | Περιγραφή |
-|---------|----------|-----------|
-| POST | `/api/items` | Δημιουργία item από `url`, `text` ή αρχείο (multipart) |
-| GET | `/api/items` | Λίστα με φίλτρα (status, category, type, date_from, date_to) |
-| GET | `/api/items/{id}` | Λεπτομέρεια item (κείμενο, περίληψη, tags, status) |
-| POST | `/api/items/{id}/retry` | Επανάληψη επεξεργασίας για `failed` item |
-| POST | `/api/search` | Αναζήτηση σε φυσική γλώσσα (hybrid) |
-| GET | `/api/categories` | Λίστα κατηγοριών |
+## 6. API (initial contract)
+All `/api/*` endpoints require `Authorization: Bearer <token>` for the single user; the token is added by the Vite proxy / nginx.
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/items` | Create an item from `url` or a file (multipart) |
+| GET | `/api/items` | List with filters (status, `category`, type, date_from, date_to) |
+| GET | `/api/items/{id}` | Item detail (text, summary, tags, status, error) |
+| POST | `/api/items/{id}/retry` | Retry processing for a `failed` item |
+| POST | `/api/search` | Natural-language hybrid search; calls `hybrid_search()` |
+| GET | `/api/categories` | List of categories |
 | GET | `/health` | Health check |
 
-## 7. Δομή repo (στόχος Sprint 0)
+## 7. Repo structure (Sprint 0 target)
 ```
-backend/
-  app/api/          # FastAPI routes
-  app/workers/      # RQ jobs & ingestion pipeline
-  app/providers/    # LLM, embeddings, OCR, transcription, scraper (interfaces + implementations)
-  app/search/       # hybrid search, RRF, query parsing
-  app/bot/          # Telegram bot
-  app/db/           # models, repositories
-  migrations/       # Alembic
-  tests/            # pytest unit tests
-frontend/
-  src/              # Next.js app
-  tests/            # vitest unit tests
+backend/                  # Laravel (PHP 8.3)
+  app/Http/Controllers/Api/   # REST API
+  app/Jobs/                   # Extract, SummarizeCategorize, Embed jobs
+  app/Services/               # Ollama chat, embeddings, OCR, transcription, scraper, Telegram
+  app/Services/Search/        # calls hybrid_search()
+  app/Models/                 # Eloquent models
+  database/migrations/        # Laravel migrations
+  tests/                      # PHPUnit/Pest
+frontend/                 # Vite + React + TypeScript (Node 22)
+  src/
+  tests/                      # Vitest
+whisper/                  # faster-whisper sidecar (HTTP)
 docker-compose.yml
-.env.example        # μόνο ονόματα μεταβλητών, ποτέ πραγματικά κλειδιά
-.github/workflows/ci.yml
+.env.example              # variable names only, empty secret values (e.g. TELEGRAM_BOT_TOKEN=)
+.github/workflows/ci.yml  # Pint + PHPUnit/Pest, ESLint + Vitest
 ```
 
-## 8. Ρυθμίσεις (environment variables)
-`DATABASE_URL`, `REDIS_URL`, `UPLOAD_DIR`, `LLM_PROVIDER` (openai | ollama | fake), `EMBEDDING_PROVIDER`, `OPENAI_API_KEY`, `OLLAMA_BASE_URL`, `WHISPER_MODEL`, `OCR_LANGS`, `TELEGRAM_BOT_TOKEN`. Τα secrets δίνονται μόνο μέσω `.env` (εκτός git) ή GitHub Secrets.
+## 8. Configuration (environment variables)
+`DB_CONNECTION=pgsql`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `QUEUE_CONNECTION=database`, `APP_KEY`, `UPLOAD_DIR`, `OLLAMA_BASE_URL`, `OLLAMA_CHAT_MODEL`, `OLLAMA_EMBED_MODEL=bge-m3`, `WHISPER_URL`, `WHISPER_MODEL`, `OCR_LANGS`, `API_BEARER_TOKEN`, `TELEGRAM_BOT_TOKEN`. Secrets are provided only via `.env` (outside git) or GitHub Secrets.

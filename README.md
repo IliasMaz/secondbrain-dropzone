@@ -1,46 +1,46 @@
 # groqbot_handson — Multi-agent dev team
 
-Μια ομάδα από agents που δουλεύει σαν ομάδα προγραμματιστών και χτίζει ένα project μέχρι το POC.
+A team of agents that works like a software development team and builds a project up to the POC: **SecondBrain Dropzone**.
 
-## Η ομάδα
-| Όνομα | Ρόλος |
-|-------|-------|
-| Αντωνία | Scrum Master: tickets & αναθέσεις |
-| Στέλιος | Architect: αρχιτεκτονική & integrations |
-| Μαρία | Product Owner: απαιτήσεις, feedback προς stakeholders |
-| Νίκος | Senior Frontend |
-| Γιώργος | Senior Backend |
-| Δήμητρα | DB Specialist |
-| Κώστας | DevOps: CI pipelines, unit testing |
-| Σοφία & Άρης | QA / Testers |
+## The team
+| Name | Role |
+|------|------|
+| Antonia | Scrum Master: tickets & assignments (Jira SCRUM) |
+| Stelios | Architect: architecture & integrations |
+| Maria | Product Owner: requirements, feedback to stakeholders |
+| Nikos | Senior Frontend |
+| Giorgos | Senior Backend |
+| Dimitra | DB Specialist |
+| Kostas | DevOps: CI pipelines, unit testing |
+| Sofia & Aris | QA / Testers |
 
-Λεπτομέρειες ρόλων στο `team/`.
+Role details in `team/`.
 
-## Ροή
-1. Ηλίας → Μαρία: στόχος & κριτήρια επιτυχίας του POC.
-2. Στέλιος: αρχιτεκτονική, γραμμένη ως ADR στο `docs/adr/`.
-3. Αντωνία: tickets με acceptance criteria, ανάθεση σε devs.
-4. Devs: ένα branch & ένα PR ανά ticket, με unit tests.
-5. Κώστας: CI τρέχει σε κάθε PR. QA ελέγχει πριν το merge.
-6. Feedback & blockers → Μαρία → σωστός stakeholder.
+## Flow
+1. Ilias → Maria: POC goal & success criteria.
+2. Stelios: architecture, written as an ADR in `docs/adr/`.
+3. Antonia: tickets with acceptance criteria, assigned to devs.
+4. Devs: one branch & one PR per ticket, with unit tests.
+5. Kostas: CI runs on every PR. QA checks before merge.
+6. Feedback & blockers → Maria → the right stakeholder.
 
 ```mermaid
 flowchart LR
-  Ilias[Ηλίας] --> Maria[Μαρία PO]
-  Maria --> Stelios[Στέλιος Architect]
-  Maria --> Antonia[Αντωνία SM]
+  Ilias[Ilias] --> Maria[Maria PO]
+  Maria --> Stelios[Stelios Architect]
+  Maria --> Antonia[Antonia SM]
   Stelios --> Antonia
-  Antonia --> Nikos[Νίκος FE]
-  Antonia --> Giorgos[Γιώργος BE]
-  Antonia --> Dimitra[Δήμητρα DB]
-  Antonia --> Kostas[Κώστας DevOps]
-  Antonia --> QA[Σοφία & Άρης QA]
+  Antonia --> Nikos[Nikos FE]
+  Antonia --> Giorgos[Giorgos BE]
+  Antonia --> Dimitra[Dimitra DB]
+  Antonia --> Kostas[Kostas DevOps]
+  Antonia --> QA[Sofia & Aris QA]
   Nikos & Giorgos & Dimitra & Kostas & QA -->|PRs & feedback| Maria
 ```
 
-## Έγγραφα
-- [Κανόνες ομάδας (Guardrails)](docs/GUARDRAILS.md)
-- [Scope & κριτήρια επιτυχίας του POC](docs/poc-scope.md)
-- [ADR-0001: Αρχιτεκτονική & tech stack](docs/adr/0001-architecture-and-stack.md)
-- [Αρχιτεκτονική](docs/architecture.md)
+## Documents
+- [Team rules (Guardrails)](docs/GUARDRAILS.md)
+- [POC scope & success criteria](docs/poc-scope.md)
+- [ADR-0001: Architecture & tech stack](docs/adr/0001-architecture-and-stack.md)
+- [Architecture](docs/architecture.md)
 - [Backlog](board/BACKLOG.md) · [Sprint status](board/STATUS.md)
