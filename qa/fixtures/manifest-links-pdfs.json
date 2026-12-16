@@ -1,0 +1,211 @@
+[
+  {
+    "id": "link-01",
+    "type": "link",
+    "path": "https://en.wikipedia.org/wiki/Database",
+    "language": "en",
+    "description": "Encyclopedia article on databases and database management systems.",
+    "search_terms": [
+      "database management system",
+      "organized collection of data"
+    ],
+    "expected_category": "technology",
+    "is_scanned": false
+  },
+  {
+    "id": "link-02",
+    "type": "link",
+    "path": "https://en.wikipedia.org/wiki/Unicode",
+    "language": "en",
+    "description": "Encyclopedia article on the Unicode character encoding standard.",
+    "search_terms": [
+      "Unicode Consortium",
+      "Universal Coded Character Set",
+      "UTF-8"
+    ],
+    "expected_category": "technology",
+    "is_scanned": false
+  },
+  {
+    "id": "link-03",
+    "type": "link",
+    "path": "https://en.wikibooks.org/wiki/Cookbook:Spanakopita",
+    "language": "en",
+    "description": "Wikibooks recipe for spanakopita, a spinach pie.",
+    "search_terms": [
+      "phyllo pastry",
+      "feta cheese",
+      "fresh spinach"
+    ],
+    "expected_category": "recipes",
+    "is_scanned": false
+  },
+  {
+    "id": "link-04",
+    "type": "link",
+    "path": "https://en.wikibooks.org/wiki/Cookbook:Tzatziki",
+    "language": "en",
+    "description": "Wikibooks recipe for tzatziki, a yogurt sauce.",
+    "search_terms": [
+      "yogurt sauce",
+      "cucumbers",
+      "tarragon"
+    ],
+    "expected_category": "recipes",
+    "is_scanned": false
+  },
+  {
+    "id": "link-05",
+    "type": "link",
+    "path": "https://en.wikipedia.org/wiki/The_Godfather",
+    "language": "en",
+    "description": "Encyclopedia article on the film The Godfather.",
+    "search_terms": [
+      "Francis Ford Coppola",
+      "Marlon Brando",
+      "gangster film"
+    ],
+    "expected_category": "movies-tv",
+    "is_scanned": false
+  },
+  {
+    "id": "link-06",
+    "type": "link",
+    "path": "https://el.wikipedia.org/wiki/%CE%A3%CF%84%CE%AD%CE%BB%CE%BB%CE%B1_(%CF%84%CE%B1%CE%B9%CE%BD%CE%AF%CE%B1)",
+    "language": "el",
+    "description": "Greek encyclopedia article on the film Stella.",
+    "search_terms": [
+      "Μελίνα Μερκούρη",
+      "Μιχάλη Κακογιάννη",
+      "Ιάκωβος Καμπανέλλης"
+    ],
+    "expected_category": "movies-tv",
+    "is_scanned": false
+  },
+  {
+    "id": "link-07",
+    "type": "link",
+    "path": "https://en.wikipedia.org/wiki/Project_management",
+    "language": "en",
+    "description": "Encyclopedia article on project management as a way of running work.",
+    "search_terms": [
+      "supervising the work of a team",
+      "project goals",
+      "primary constraints"
+    ],
+    "expected_category": "work",
+    "is_scanned": false
+  },
+  {
+    "id": "link-08",
+    "type": "link",
+    "path": "https://el.wikipedia.org/wiki/%CE%A4%CE%B7%CE%BB%CE%B5%CF%81%CE%B3%CE%B1%CF%83%CE%AF%CE%B1",
+    "language": "el",
+    "description": "Greek encyclopedia article on telework, away from a central office.",
+    "search_terms": [
+      "Τηλεργασία",
+      "από απόσταση",
+      "κεντρικό τόπο"
+    ],
+    "expected_category": "work",
+    "is_scanned": false
+  },
+  {
+    "id": "link-09",
+    "type": "link",
+    "path": "https://en.wikipedia.org/wiki/Diary",
+    "language": "en",
+    "description": "Encyclopedia article on a personal diary as a record of one's own days.",
+    "search_terms": [
+      "personal diary",
+      "discrete entries",
+      "audiovisual memorable record"
+    ],
+    "expected_category": "personal",
+    "is_scanned": false
+  },
+  {
+    "id": "link-10",
+    "type": "link",
+    "path": "https://el.wikipedia.org/wiki/%CE%97%CE%BC%CE%B5%CF%81%CE%BF%CE%BB%CF%8C%CE%B3%CE%B9%CE%BF",
+    "language": "el",
+    "description": "Greek encyclopedia article on a personal diary, not the calendar system.",
+    "search_terms": [
+      "διακριτές εγγραφές",
+      "χειρόγραφη μορφή",
+      "ταξινομημένες ανά ημερομηνία"
+    ],
+    "expected_category": "personal",
+    "is_scanned": false
+  },
+  {
+    "id": "pdf-01",
+    "type": "pdf",
+    "path": "qa/fixtures/pdfs/pdf-01-recipe.pdf",
+    "language": "en",
+    "description": "A weeknight recipe for lemon lentil soup.",
+    "search_terms": [
+      "Lemon lentil soup",
+      "red lentils",
+      "bay leaf"
+    ],
+    "expected_category": "recipes",
+    "is_scanned": false
+  },
+  {
+    "id": "pdf-02",
+    "type": "pdf",
+    "path": "qa/fixtures/pdfs/pdf-02-http-caching.pdf",
+    "language": "en",
+    "description": "A short technical note on HTTP caching and validators.",
+    "search_terms": [
+      "HTTP caching",
+      "Cache-Control",
+      "ETag"
+    ],
+    "expected_category": "technology",
+    "is_scanned": false
+  },
+  {
+    "id": "pdf-03",
+    "type": "pdf",
+    "path": "qa/fixtures/pdfs/pdf-03-personal-note.pdf",
+    "language": "el",
+    "description": "A personal reminder to write a few lines in a private folder.",
+    "search_terms": [
+      "μπλε ντοσιέ",
+      "λίγες αράδες",
+      "ράφι του δωματίου"
+    ],
+    "expected_category": "personal",
+    "is_scanned": false
+  },
+  {
+    "id": "pdf-04",
+    "type": "pdf",
+    "path": "qa/fixtures/pdfs/pdf-04-film-review.pdf",
+    "language": "en",
+    "description": "A review of the fictional film Amber Station.",
+    "search_terms": [
+      "Amber Station",
+      "ticket hall",
+      "78 minutes"
+    ],
+    "expected_category": "movies-tv",
+    "is_scanned": false
+  },
+  {
+    "id": "pdf-05",
+    "type": "pdf",
+    "path": "qa/fixtures/pdfs/pdf-05-work-note-scanned.pdf",
+    "language": "el+en",
+    "description": "Scanned work note about counting spare cables for a pier inventory.",
+    "search_terms": [
+      "North pier inventory",
+      "spare cables",
+      "εφεδρικά καλώδια"
+    ],
+    "expected_category": "work",
+    "is_scanned": true
+  }
+]
