@@ -1,24 +1,26 @@
-# Sprint status (owner: Αντωνία)
+# Sprint status (owner: Antonia)
 
-## Sprint 0 — Planning & θεμέλια
-**Στόχος:** συμφωνημένο scope POC, αποφασισμένη αρχιτεκτονική, repo skeleton, CI skeleton, docker-compose και DB schema.
+## Sprint 0 — Planning & foundations
+**Goal:** agreed POC scope, decided architecture, repo skeleton, CI skeleton, docker-compose and DB schema.
 
-**Τρέχουσα κατάσταση (2026-12-16):**
-| Jira | Ticket | Owner | Κατάσταση |
-|------|--------|-------|-----------|
-| SCRUM-13 | Scope & κριτήρια επιτυχίας POC (docs/poc-scope.md) | Μαρία | draft έτοιμο — αναμονή έγκρισης Ηλία |
-| SCRUM-14 | ADR-0001 + docs/architecture.md | Στέλιος | proposed — αναμονή έγκρισης |
-| SCRUM-15 | Repo skeleton | Κώστας | todo |
-| SCRUM-16 | docker-compose | Κώστας | todo |
-| SCRUM-17 | CI skeleton (GitHub Actions) | Κώστας | todo |
-| SCRUM-18 | DB schema & migrations | Δήμητρα | todo |
-| SCRUM-19 | Test strategy | Σοφία | todo |
+**Current state (2026-12-16):**
+| Jira | Ticket | Owner | State |
+|------|--------|-------|-------|
+| SCRUM-13 | POC scope & success criteria (docs/poc-scope.md) | Maria | draft ready — awaiting Ilias's approval |
+| SCRUM-14 | ADR-0001 + docs/architecture.md | Stelios | accepted stack (Laravel + React), locked details recorded |
+| SCRUM-15 | Repo skeleton | Kostas | todo |
+| SCRUM-16 | docker-compose | Kostas | todo |
+| SCRUM-17 | CI skeleton (GitHub Actions) | Kostas | todo |
+| SCRUM-18 | DB schema & migrations | Dimitra | todo |
+| SCRUM-19 | Test strategy | Sofia | todo |
 
-- Backlog δημιουργήθηκε στο Jira SCRUM: 8 epics + 25 tickets (SCRUM-5 έως SCRUM-37).
-- Κανόνες ομάδας: docs/GUARDRAILS.md.
-- Δεν έχει γραφτεί ακόμα κώδικας εφαρμογής.
-- Το remote GitHub repo θα στηθεί ξεχωριστά· δεν έχει γίνει push.
+- Backlog created in Jira SCRUM: 8 epics + 25 tickets (SCRUM-5 to SCRUM-37).
+- Team rules: docs/GUARDRAILS.md.
+- No application code written yet.
+- GitHub repo IliasMaz/secondbrain-dropzone exists; `main` holds the initial docs commit (b300dc9). Later doc updates are local only.
 
-**Ανοιχτά για τον Ηλία (μέσω Ntelias, μόνο εγκρίσεις):** έγκριση scope (Telegram bot αντί για browser extension), έγκριση ADR-0001, διαθεσιμότητα API key για πάροχο AI.
+**Blocked:** SCRUM-34 (Telegram bot) — waiting for Ilias's approval of the bot token (`TELEGRAM_BOT_TOKEN`).
 
-**Προθεσμία:** 16/12/2026, 21:00 ώρα Ελλάδας, για το πλήρες scope. Σειρά: 1 Infra → 2 Core → 3 OCR → 4 Whisper → 5 Capture channel (βλ. board/BACKLOG.md).
+**Open for Ilias (via Ntelias, approvals only):** scope approval, Telegram bot token approval.
+
+**Deadline:** 16 Dec 2026, 21:00 Athens time, for the full scope. Order: 1 Infra → 2 Core → 3 OCR → 4 Whisper → 5 Capture channel (see board/BACKLOG.md).

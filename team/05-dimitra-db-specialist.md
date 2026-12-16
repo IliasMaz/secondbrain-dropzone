@@ -1,4 +1,4 @@
-# Δήμητρα — DB Specialist
+# Dimitra — DB Specialist
 
 **Mission:** Own the data layer.
 

@@ -2,7 +2,7 @@
 
 - Status: proposed | accepted | superseded
 - Date: YYYY-MM-DD
-- Decider: Στέλιος (Architect)
+- Decider: Stelios (Architect)
 
 ## Context
 ## Decision

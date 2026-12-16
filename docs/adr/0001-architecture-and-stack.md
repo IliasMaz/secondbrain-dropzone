@@ -1,60 +1,71 @@
-# ADR-0001: Αρχιτεκτονική & tech stack του SecondBrain Dropzone
+# ADR-0001: Architecture & tech stack of SecondBrain Dropzone
 
-- Status: proposed (προς έγκριση από τον Ηλία)
+- Status: accepted — the stack (Laravel + React) was set as binding by Ilias on 2026-12-16
 - Date: 2026-12-16
-- Decider: Στέλιος (Architect)
+- Decider: Stelios (Architect)
 
 ## Context
-Το POC (βλ. [docs/poc-scope.md](../poc-scope.md)) είναι ένα προσωπικό inbox όπου ο χρήστης ρίχνει links, PDF, εικόνες/screenshots και φωνητικές σημειώσεις. Το σύστημα τα επεξεργάζεται στο background (scraping, εξαγωγή κειμένου, OCR, transcription), τα κατηγοριοποιεί και γράφει περίληψη, και επιτρέπει αναζήτηση σε φυσική γλώσσα με hybrid search (keyword + vector embeddings με pgvector). Χρειάζεται και ένα κανάλι καταγραφής: επιλέχθηκε το Telegram bot.
+The POC (see [docs/poc-scope.md](../poc-scope.md)) is a personal inbox where the user drops links, PDFs, images/screenshots and voice notes. The system processes them in the background (scraping, text extraction, OCR, transcription), categorises them and writes a summary, and allows natural-language search with hybrid search (keyword + vector embeddings with pgvector). It also needs a capture channel: a Telegram bot with long polling was chosen (decision by Maria and Stelios).
 
-Απαιτήσεις για το stack:
-- Να σηκώνεται τοπικά με `docker compose up`.
-- Καλό οικοσύστημα για AI/OCR/ήχο.
-- Ένα ενιαίο σημείο για δεδομένα, full-text search και vectors (pgvector).
-- Απλό CI σε GitHub Actions (lint + unit tests σε κάθε pull request).
+Stack requirements:
+- Runs locally with `docker compose up`.
+- Good ecosystem for AI / OCR / audio tooling.
+- A single place for data, full-text search and vectors (pgvector).
+- Simple CI in GitHub Actions (lint + unit tests on every pull request).
 
 ## Decision
-- **Monorepo** με `backend/` (Python) και `frontend/` (TypeScript).
-- **Backend API:** Python 3.12 + FastAPI. Ίδιος κώδικας για API, workers και Telegram bot.
-- **Workers:** ξεχωριστό process με **RQ** (Redis Queue). Η ουρά είναι **Redis**. Ο worker τρέχει pipeline: extract → enrich (LLM) → embed → index.
-- **Βάση:** PostgreSQL 16 με **pgvector**. Full-text search με `tsvector`/GIN (configuration `simple` + `unaccent`, ώστε να δουλεύει και για ελληνικά) και vectors με HNSW index (cosine). Συνδυασμός αποτελεσμάτων με **Reciprocal Rank Fusion (RRF)**.
-- **Αποθήκευση αρχείων:** τοπικό volume (`/data/uploads`) που μοιράζονται API και worker. Όχι object storage στο POC.
-- **Εξαγωγή περιεχομένου:**
-  - Links/άρθρα: `trafilatura` (fallback `httpx` + `readability-lxml`).
-  - PDF: `pypdf` για κείμενο· αν το κείμενο είναι σχεδόν κενό (σκαναρισμένο), μετατροπή σελίδων σε εικόνες και OCR.
-  - Εικόνες: **Tesseract OCR** (`ell` + `eng`) μέσω `pytesseract`.
-  - Ήχος: **faster-whisper** (μοντέλο `small`, τοπικά, CPU) — χωρίς κόστος και χωρίς εξάρτηση από εξωτερικό API.
-- **LLM & embeddings:** πίσω από interfaces (`LLMProvider`, `EmbeddingProvider`) με δύο υλοποιήσεις:
-  - Προεπιλογή: **OpenAI** (`gpt-4o-mini` για κατηγοριοποίηση/περίληψη/ανάλυση ερωτήματος, `text-embedding-3-small` με 1536 διαστάσεις).
-  - Τοπική εναλλακτική: **Ollama** (π.χ. `llama3.1` + `nomic-embed-text`), ως προαιρετικό profile στο docker-compose.
-  - Για tests: fake providers, ώστε τα unit tests να μη χρειάζονται δίκτυο ή κλειδιά.
-- **Ανάλυση ερωτήματος φυσικής γλώσσας:** το LLM εξάγει δομημένα φίλτρα (θέμα, τύπος περιεχομένου, χρονικό διάστημα όπως «Νοέμβριος» → `date_from`/`date_to`) και όρους αναζήτησης· μετά τρέχει hybrid search με αυτά τα φίλτρα.
-- **Frontend:** Next.js (React, TypeScript), dropzone, λίστα/λεπτομέρεια items, μπάρα αναζήτησης.
-- **Κανάλι καταγραφής:** Telegram bot με `python-telegram-bot`, long polling (δεν χρειάζεται δημόσιο URL), καλεί το ίδιο API με το frontend.
-- **Τοπική εκτέλεση:** `docker-compose.yml` με services: `db` (pgvector/pgvector:pg16), `redis`, `api`, `worker`, `telegram-bot`, `frontend`, προαιρετικά `ollama`.
-- **Migrations:** Alembic (ιδιοκτησία Δήμητρας).
-- **CI:** GitHub Actions — lint (ruff, eslint) + unit tests (pytest, vitest) σε κάθε pull request· αργότερα integration tests με service containers (Postgres+pgvector, Redis) και e2e (Playwright).
+Details locked by Stelios (Architect), on top of Ilias's binding stack decision.
 
-Λεπτομέρειες και διαγράμματα: [docs/architecture.md](../architecture.md).
+- **Stack (Ilias's decision, binding):** backend = **PHP Laravel** (API + Laravel queue workers for ingestion), frontend = **React**. **PostgreSQL + pgvector** stays.
+- **Versions:** **PHP 8.3**, **Node 22**, database image **`pgvector/pgvector:pg17`**.
+- **Monorepo** with `backend/` (PHP/Laravel) and `frontend/` (React + Vite, TypeScript).
+- **Backend API:** Laravel REST API (`routes/api.php`). The same codebase serves the API, the queue workers and the Telegram bot.
+- **Workers & queue:** Laravel queue workers (`php artisan queue:work`) in a separate container. Queue uses the **database driver** (`QUEUE_CONNECTION=database`) on the same PostgreSQL (`jobs`, `failed_jobs` tables). **No Redis.**
+- **Ingestion pipeline:** `Bus::chain` of three jobs in order: **extract** → **summarize/categorize** → **embed**.
+- **Item status values:** `pending` / `processing` / `ready` / `failed`; failures are recorded in the `error` column.
+- **Content extraction (tools in the worker image):**
+  - Links/articles: HTTP fetch + main-text extraction with a PHP readability library.
+  - PDF: **`pdftotext`** (poppler-utils); if the text is almost empty (scanned), pages are rendered to images and OCR'd.
+  - Images/screenshots: **`tesseract`** CLI (`ell` + `eng`).
+  - Audio: **faster-whisper sidecar**, called by the Laravel job **over HTTP**.
+- **LLM:** **Ollama**, local, with a small **~3B chat model** for summaries, categories/tags. The model is configurable via env, e.g. **`OLLAMA_CHAT_MODEL`**.
+- **Categories (PO decision):** fixed list stored as slugs (`technology`, `recipes`, `movies-tv`, `ideas`, `work`, `personal`); display names only in the UI. The chat model must return one slug; after one retry an out-of-list answer falls back to `ideas` with a log warning, and the item still becomes `ready`.
+- **Embeddings:** **`bge-m3`** in Ollama, used **for embeddings only** (1024 dimensions).
+  - For tests: fake providers, so unit tests need neither Ollama nor network.
+- **Database & search:** one embedding per item: column **`items.embedding vector(1024)`**. **There is no chunks table.**
+  - Full-text search with `tsvector`/GIN and a custom FTS configuration **`unaccent` + `greek_stem` + `english_stem`**.
+  - Vector search with an HNSW index (cosine).
+  - Hybrid search is implemented in the database as the SQL function **`hybrid_search(query_text, query_embedding, limit, mode)`**, which combines keyword and vector results with **Reciprocal Rank Fusion (RRF)**.
+  - No LLM query parsing in the POC: the `/api/search` endpoint embeds the query and calls `hybrid_search`.
+- **API (PO decisions):** `GET /api/items` supports a `?category=` filter. There is no `text`/note input. Search has no LLM answer and no filters (post-POC).
+- **Security / users:** **single user**, with a **bearer token** added by the **Vite proxy / nginx** to API calls. The token lives in env vars, never in frontend code or in the repo.
+- **File storage:** local volume (`/data/uploads`) shared by API and worker.
+- **Frontend:** React SPA with Vite (Node 22), calling the Laravel API through the proxy.
+- **Capture channel:** **Telegram bot** in PHP, `php artisan telegram:poll` with long polling (no public URL needed), calling the same API. The token comes only from `TELEGRAM_BOT_TOKEN` (empty in `.env.example`); it is pending Ilias's approval.
+- **Local execution:** `docker-compose.yml` with services: `db` (`pgvector/pgvector:pg17`), `api` (Laravel), `worker` (Laravel queue worker with tesseract + pdftotext), `whisper` (faster-whisper sidecar), `ollama`, `telegram-bot`, `frontend` (Vite/React, with proxy/nginx).
+- **Migrations:** Laravel migrations (owned by Dimitra).
+- **CI:** GitHub Actions — backend: **Laravel Pint** + **PHPUnit/Pest**; frontend: **ESLint** + **Vitest**; on every pull request. Later, integration tests with a `pgvector/pgvector:pg17` service container and e2e (Playwright).
+
+Details and diagrams: [docs/architecture.md](../architecture.md).
 
 ## Alternatives considered
-| Θέμα | Εναλλακτική | Γιατί όχι για το POC |
-|------|-------------|----------------------|
-| Backend | Node.js/TypeScript (NestJS) | Ενοποιημένη γλώσσα με το frontend, αλλά το οικοσύστημα για Whisper/OCR/scraping είναι πιο ώριμο στην Python |
-| Ουρά | Celery | Πιο βαρύ σε ρύθμιση· το RQ αρκεί για απλά background jobs |
-| Ουρά | Postgres ως ουρά (π.χ. `SKIP LOCKED`) | Λιγότερα services, αλλά περισσότερο custom κώδικα· το Redis είναι φθηνό τοπικά |
-| Vectors | Ξεχωριστή vector DB (Qdrant, Chroma) | Δεύτερο σύστημα δεδομένων· το pgvector κρατά metadata, full-text και vectors σε ένα μέρος και επιτρέπει φίλτρα σε SQL |
-| Transcription | OpenAI Whisper API | Κόστος και εξάρτηση από δίκτυο· το faster-whisper τρέχει τοπικά |
-| OCR | Cloud OCR (Google Vision κ.λπ.) | Κόστος, κλειδιά· το Tesseract υποστηρίζει ελληνικά τοπικά |
-| Frontend | Απλό React + Vite | Εξίσου καλό· το Next.js επιλέγεται για δομή και ευκολία, χωρίς να είναι κρίσιμο |
-| Κανάλι | Browser extension | Εκτός POC κατά το scope (βλ. poc-scope.md)· μπορεί να προστεθεί αργότερα πάνω στο ίδιο API |
-| Αποθήκευση | MinIO/S3 | Υπερβολικό για single-user τοπικό POC |
+| Topic | Alternative | Why not for the POC |
+|-------|-------------|---------------------|
+| Backend | Python/FastAPI or Node.js | The architect's initial proposal; replaced by Ilias's binding decision for PHP Laravel |
+| Queue | Laravel Horizon / Redis queue | Needs Redis; the database driver is enough for POC volume |
+| Queue | Redis | Extra service; not needed for the POC |
+| Vectors | Separate vector DB (Qdrant, Chroma) | A second data system; pgvector keeps metadata, full-text and vectors in one place and allows SQL filters |
+| Transcription | whisper.cpp sidecar / OpenAI Whisper API | faster-whisper sidecar over HTTP was chosen (locked by Stelios) |
+| OCR | Cloud OCR (Google Vision etc.) | Cost, keys; Tesseract supports Greek locally |
+| Frontend | Next.js | SSR is not needed for an SPA calling an API; Vite + React is simpler |
+| Channel | Browser extension | Post-POC list (see poc-scope.md); can be added later on top of the same API |
+| Storage | MinIO/S3 | Overkill for a single-user local POC |
 
 ## Consequences
-- Θετικά: ένα `docker compose up` σηκώνει τα πάντα· ένα σημείο δεδομένων (Postgres) για metadata, full-text και vectors· εναλλάξιμοι πάροχοι AI· tests χωρίς εξωτερικές υπηρεσίες.
-- Αρνητικά/ρίσκα:
-  - Το faster-whisper και το Tesseract μεγαλώνουν το image του worker και θέλουν CPU· αποδεκτό για POC.
-  - Η ελληνική αναζήτηση με `simple` δεν κάνει stemming· η σημασιολογική αναζήτηση με embeddings αντισταθμίζει εν μέρει.
-  - Η διάσταση των embeddings εξαρτάται από τον πάροχο· αλλαγή παρόχου embeddings απαιτεί επανυπολογισμό όλων των vectors (migration).
-  - Αν δεν υπάρχει API key OpenAI, χρειάζεται το τοπικό profile Ollama (πιο αργό σε CPU).
-- Ανοιχτό: επιβεβαίωση από τον Ηλία για διαθέσιμο API key (βλ. poc-scope.md §8).
+- Positive: one `docker compose up` starts everything; one data store (Postgres) for metadata, full-text, vectors and the queue; local models via Ollama with no per-call cost; tests without external services.
+- Negative / risks:
+  - The faster-whisper sidecar, Tesseract and Ollama (especially `bge-m3` and the LLM) need CPU/RAM; acceptable for the POC.
+  - One embedding per item: very large PDFs/articles may lose detail; acceptable for the POC.
+  - Changing the embedding model requires recomputing all vectors (migration).
+  - **CPU latency:** extraction + chat model (summary/category) + embedding on CPU must stay under the **60 s** criterion (level 2). Measure it early, on the first end-to-end link/PDF ingestion.
+  - Level 5 (Telegram) depends on Ilias approving the bot token.
