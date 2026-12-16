@@ -32,7 +32,7 @@ services:
       APP_KEY: ${APP_KEY:-}
       APP_DEBUG: ${APP_DEBUG:-true}
       APP_URL: ${APP_URL:-http://127.0.0.1:8000}
-      API_TOKEN: ${API_TOKEN:-change-me}
+      API_TOKEN: ${API_TOKEN:-}
       DB_CONNECTION: pgsql
       DB_HOST: db
       DB_PORT: 5432
@@ -41,6 +41,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-secondbrain}
       QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-bge-m3}
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-llama3.2:3b}
       WHISPER_BASE_URL: ${WHISPER_BASE_URL:-http://whisper:8000}
       UPLOAD_DIR: /var/www/html/storage/app/uploads
       CACHE_STORE: database
@@ -67,11 +69,12 @@ services:
 
   ollama:
     image: ollama/ollama:latest
-    mem_limit: 2g
+    mem_limit: 3g
     environment:
       OLLAMA_MAX_LOADED_MODELS: "1"
       OLLAMA_NUM_PARALLEL: "1"
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-bge-m3}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-bge-m3}
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-llama3.2:3b}
     ports:
       - "127.0.0.1:11434:11434"
     volumes:
@@ -90,7 +93,8 @@ services:
           fi
           sleep 1
         done
-        ollama pull "$${OLLAMA_MODEL:-bge-m3}"
+        ollama pull "$${OLLAMA_EMBED_MODEL:-bge-m3}"
+        ollama pull "$${OLLAMA_CHAT_MODEL:-llama3.2:3b}"
         wait $$pid
 
   whisper:
@@ -114,7 +118,7 @@ services:
     ports:
       - "127.0.0.1:3000:80"
     environment:
-      API_TOKEN: ${API_TOKEN:-change-me}
+      API_TOKEN: ${API_TOKEN:-}
     depends_on:
       - app
 

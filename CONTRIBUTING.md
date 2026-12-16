@@ -46,4 +46,4 @@ npm ci && npm run lint && npm run typecheck && npm test -- --coverage && npm run
 
 Local stack: `cp .env.example .env` then `docker compose up --build`. Details, URLs, and the first-ingest curl are in the README quick start.
 
-On an 8 GB Mac, set Docker Desktop memory to 5–6 GB. The first start pulls the Ollama model `bge-m3`. Whisper defaults to the `base` model on CPU. Run backend tests in the API container with `docker compose exec app php artisan test`.
+On an 8 GB Mac, set Docker Desktop memory to 6 GB. The first start pulls `bge-m3` and `llama3.2:3b`. Whisper defaults to the `base` model on CPU. Run backend tests in the API container with `docker compose exec app php artisan test`.
