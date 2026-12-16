@@ -34,7 +34,7 @@ CI runs `npm run lint`, `npm run typecheck`, `npm test -- --coverage`, and `npm 
 
 Any other path renders Not found. The header links to Inbox and Search on every page.
 
-The inbox page accepts one PDF, JPEG, PNG, WebP, GIF, or audio file (MP3, WAV, MP4, WebM, Ogg, AAC, or M4A), up to 20480 KB, or an `http`/`https` link of at most 2048 characters. Those limits match the API. It posts `multipart/form-data` to `POST /api/items` with either `file` or `url`. There is no free-text note field. A successful create calls `onCreated` so a later list can refresh.
+The inbox page accepts one PDF, JPEG, PNG, WebP, GIF, or audio file (MP3, WAV, MP4, WebM, Ogg, AAC, or M4A), up to 20480 KB, or an `http`/`https` link of at most 2048 characters. Audio-only `.webm` files labeled `video/webm` are accepted too. Those limits match the API. It posts `multipart/form-data` to `POST /api/items` with either `file` or `url`. There is no free-text note field. A successful create calls `onCreated` so a later list can refresh.
 
 ## API client
 

@@ -13,6 +13,7 @@ export const FILE_MIME_TYPES = [
   'audio/x-wav',
   'audio/mp4',
   'audio/webm',
+  'video/webm',
   'audio/ogg',
   'audio/aac',
   'audio/x-m4a',

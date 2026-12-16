@@ -6,7 +6,7 @@ import { InboxPage } from '../pages/InboxPage.tsx'
 import { Dropzone } from './Dropzone.tsx'
 
 const FILE_ACCEPT =
-  'application/pdf,image/jpeg,image/png,image/webp,image/gif,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/webm,audio/ogg,audio/aac,audio/x-m4a'
+  'application/pdf,image/jpeg,image/png,image/webp,image/gif,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/webm,video/webm,audio/ogg,audio/aac,audio/x-m4a'
 
 const createdPdf: CreatedItem = {
   id: 'abc',
