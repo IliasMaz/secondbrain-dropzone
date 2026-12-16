@@ -19,13 +19,11 @@ The Compose stack lands in SCRUM-16. On this branch, start the API and the SPA o
 
 ## Run the app
 
-Set `API_TOKEN` before you start. Generate one and put the same value in `backend/.env` and `frontend/.env`:
+`API_TOKEN` is empty by default. You must generate one and put the same value in `backend/.env` and `frontend/.env`. `DB_PASSWORD` is empty by default too; set it to your local Postgres password. Do not commit `.env`.
 
 ```bash
 openssl rand -hex 32
 ```
-
-`API_TOKEN` and `DB_PASSWORD` are empty in the example files. Fill them in `.env` only. Do not commit `.env`.
 
 Postgres must already be running and must match `DB_HOST`, `DB_PORT`, `DB_DATABASE`, and `DB_USERNAME`. Set `DB_PASSWORD` to that database's password.
 
