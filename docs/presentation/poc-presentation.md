@@ -29,7 +29,7 @@ An inbox where you drop anything — a link, a screenshot, a voice note, a PDF. 
 
 - **categorises it automatically** (fixed list: Technology, Recipes, Movies & TV, Ideas, Work, Personal) and adds tags,
 - **writes a summary** of 2–3 sentences, in the language of the content,
-- **lets you find it by asking in natural language**, e.g. "find that article about databases I saved in November",
+- **lets you find it by asking in natural language**, e.g. "find that article about databases",
 - **captures from a phone** through a Telegram bot: send a link, photo, PDF or voice note and it appears in the inbox.
 
 Everything runs **locally** with one `docker compose up`.
@@ -59,7 +59,7 @@ flowchart LR
   subgraph DockerCompose[docker compose - local only]
     FE[frontend<br/>React + Vite SPA<br/>nginx proxy adds bearer token]
     BOT[telegram-bot<br/>Laravel long polling]
-    API[app<br/>Laravel REST API<br/>PHP 8.3]
+    API["app (REST API)<br/>Laravel REST API<br/>PHP 8.3"]
     W[worker<br/>queue:work<br/>tesseract + pdftotext]
     DB[(db<br/>PostgreSQL 17 + pgvector<br/>items, tsvector, embedding,<br/>jobs queue)]
     FS[(uploads volume)]
