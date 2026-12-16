@@ -1,0 +1,82 @@
+[
+  {
+    "id": "q-01",
+    "language": "en",
+    "query": "that article about how database management systems organize data",
+    "expected_id": "link-01",
+    "expected_category": "technology",
+    "has_time_reference": false
+  },
+  {
+    "id": "q-02",
+    "language": "el",
+    "query": "η συνταγή για σπανακόπιτα με φύλλο και φέτα που κράτησα τον περασμένο Νοέμβριο",
+    "expected_id": "link-03",
+    "expected_category": "recipes",
+    "has_time_reference": true
+  },
+  {
+    "id": "q-03",
+    "language": "en",
+    "query": "recipe for a yogurt and cucumber sauce",
+    "expected_id": "link-04",
+    "expected_category": "recipes",
+    "has_time_reference": false
+  },
+  {
+    "id": "q-04",
+    "language": "el",
+    "query": "η ταινία του Κακογιάννη με τη Μελίνα Μερκούρη",
+    "expected_id": "link-06",
+    "expected_category": "movies-tv",
+    "has_time_reference": false
+  },
+  {
+    "id": "q-05",
+    "language": "en",
+    "query": "the Coppola mafia movie with Marlon Brando I saved last November",
+    "expected_id": "link-05",
+    "expected_category": "movies-tv",
+    "has_time_reference": true
+  },
+  {
+    "id": "q-06",
+    "language": "el",
+    "query": "δουλειά από το σπίτι, μακριά από το γραφείο",
+    "expected_id": "link-08",
+    "expected_category": "work",
+    "has_time_reference": false
+  },
+  {
+    "id": "q-07",
+    "language": "en",
+    "query": "how do ETag and Cache-Control headers work",
+    "expected_id": "pdf-02",
+    "expected_category": "technology",
+    "has_time_reference": false
+  },
+  {
+    "id": "q-08",
+    "language": "en",
+    "query": "lemon lentil soup for a weeknight dinner",
+    "expected_id": "pdf-01",
+    "expected_category": "recipes",
+    "has_time_reference": false
+  },
+  {
+    "id": "q-09",
+    "language": "el",
+    "query": "το σημείωμα για το μπλε ντοσιέ στο ράφι",
+    "expected_id": "pdf-03",
+    "expected_category": "personal",
+    "has_time_reference": false
+  },
+  {
+    "id": "q-10",
+    "language": "en",
+    "query": "the review of Amber Station I read last week",
+    "expected_id": "pdf-04",
+    "expected_category": "movies-tv",
+    "has_time_reference": true
+  }
+]
