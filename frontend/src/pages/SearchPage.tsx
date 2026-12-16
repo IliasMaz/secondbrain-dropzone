@@ -97,6 +97,7 @@ export function SearchPage() {
   const [hits, setHits] = useState<SearchHit[] | null>(null)
   const [hitsQuery, setHitsQuery] = useState<string | null>(null)
   const [failure, setFailure] = useState<Failure | null>(null)
+  const [submitCount, setSubmitCount] = useState(0)
 
   useEffect(() => {
     if (activeQuery === null) {
@@ -126,7 +127,7 @@ export function SearchPage() {
     return () => {
       ignore = true
     }
-  }, [activeQuery])
+  }, [activeQuery, submitCount])
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -142,6 +143,7 @@ export function SearchPage() {
     setDraft(q)
     setSubmitError(null)
     setSearchParams({ q })
+    setSubmitCount((count) => count + 1)
   }
 
   const requestError =

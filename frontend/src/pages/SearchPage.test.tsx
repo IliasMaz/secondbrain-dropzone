@@ -260,6 +260,40 @@ describe('Search page', () => {
     )
   })
 
+  it('searches again when the same query is submitted after a 503', async () => {
+    const fetchMock = vi
+      .fn<() => Promise<Response>>()
+      .mockResolvedValueOnce(
+        jsonResponse(503, { message: 'Search is temporarily unavailable.' }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: [
+            {
+              item: item({ id: 'first', title: 'Database primer' }),
+              score: 0.4,
+            },
+          ],
+        }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    renderSearch()
+
+    submitSearch('databases')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Search is temporarily unavailable.',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+    expect(
+      await screen.findByRole('link', { name: 'Database primer' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
   it('shows the 503 message', async () => {
     vi.stubGlobal(
       'fetch',
