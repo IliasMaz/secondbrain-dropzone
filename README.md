@@ -53,7 +53,7 @@ npm run dev
 
 Dev server: http://127.0.0.1:5173
 
-The dev server proxies `/api` to the API and adds `Authorization: Bearer` from `API_TOKEN`. The token is not written into the browser bundle.
+The dev server proxies `/api` to the API and adds `Authorization: Bearer` from `API_TOKEN`. The token is not written into the browser bundle. Routes: `/` (Inbox), `/items/:id` (Item detail), `/search` (Search). Any other path is not found.
 
 ### Lint and tests
 
