@@ -126,7 +126,7 @@ RRF: for each result, `score = sum 1 / (k + rank_i)` with `k = 60`, where `rank_
 
 ## 5. Data model (owned by Dimitra)
 - `items`: `id`, `source` (web | telegram), `type` (link | pdf | image | audio), `url`, `file_path`, `mime_type`, `title`, `raw_text`, `summary`, `category_id`, `status` (pending | processing | ready | failed), `error`, `search_vector tsvector`, `embedding vector(1024)`, `created_at`, `processed_at`.
-- `categories`: `id`, `name`.
+- `categories`: `id`, `name`. Seeded with the fixed PO list: Technology, Recipes, Movies & TV, Ideas, Work, Personal. The chat model must pick exactly one of these.
 - `tags` / `item_tags`: many-to-many.
 - No chunks table: one embedding per item in `items.embedding`.
 - Laravel queue tables: `jobs`, `failed_jobs`.
@@ -139,7 +139,7 @@ All `/api/*` endpoints require `Authorization: Bearer <token>` for the single us
 | Method | Path | Description |
 |--------|------|-------------|
 | POST | `/api/items` | Create an item from `url` or a file (multipart) |
-| GET | `/api/items` | List with filters (status, `category`, type, date_from, date_to) |
+| GET | `/api/items` | Paginated list (`?page=N`), optional `?category=` filter |
 | GET | `/api/items/{id}` | Item detail (text, summary, tags, status, error) |
 | POST | `/api/items/{id}/retry` | Retry processing for a `failed` item |
 | POST | `/api/search` | Natural-language hybrid search; calls `hybrid_search()` |

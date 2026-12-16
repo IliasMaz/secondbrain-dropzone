@@ -40,7 +40,7 @@ An inbox where you drop anything (a link, a screenshot, a voice note, a PDF). Th
 | 3 | PDF | Text extraction with `pdftotext`; OCR if scanned |
 | 4 | Images / screenshots | OCR (Greek + English) with tesseract |
 | 5 | Voice notes / audio | Transcription with faster-whisper (Greek + English) |
-| 6 | Automatic categorisation & tags | By a small local chat model in Ollama (~3B, `OLLAMA_CHAT_MODEL`), from a predefined category list + free tags |
+| 6 | Automatic categorisation & tags | By a small local chat model in Ollama (~3B, `OLLAMA_CHAT_MODEL`), from a fixed category list (Technology, Recipes, Movies & TV, Ideas, Work, Personal) + free tags |
 | 7 | Automatic summary | 2–3 sentences, in the language of the content, from the Ollama chat model |
 | 8 | Hybrid search | Keyword (Postgres full-text) + semantic (pgvector embeddings, bge-m3), combined with RRF; no filters and no LLM answer inside search |
 | 9 | Natural-language queries | The query text is passed to hybrid search (no LLM query parsing in the POC) |
@@ -122,4 +122,3 @@ In priority order. At **21:00** each level is scored **pass/fail** with **QA evi
 
 ## 8. Open questions for Ilias
 - Approval of the Telegram bot token (`TELEGRAM_BOT_TOKEN`) — blocks SCRUM-34.
-- Do you want specific categories (e.g. Articles, Recipes, Movies/Series, Ideas, Work, Personal)?
