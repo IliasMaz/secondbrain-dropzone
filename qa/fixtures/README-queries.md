@@ -45,7 +45,7 @@ Do not add a category filter or a date filter when you run this check. Score the
 
 1. Ingest all **15** items in [manifest-links-pdfs.json](manifest-links-pdfs.json): the 10 links and the 5 PDFs, including `pdf-05`. The search corpus is the full Level 2 set.
 2. Wait until every item is ready.
-3. Run each `query` string through the search API (`POST /api/search`) or the search UI. Keep the query text exactly as written in `queries.json`.
+3. Run each `query` string through the search API or the search UI. Keep the query text exactly as written in `queries.json`. Method confirmed by the Architect: `GET /api/search?q=<query>&mode=hybrid&limit=20` (q required, max 2000 chars; mode hybrid|keyword|vector, default hybrid; limit 1-100, default 20). Response `{ data: [{ item, score }] }`; take the first 3 `data[].item` ids. If embedding fails, hybrid falls back to keyword; record that in the results if it happens. docs/architecture.md POST is outdated and is fixed in PR #2.
 4. For each query, record the fixture ids of the **top 3** results. If the API returns its own item ids, map each result back to the manifest id (`link-*` or `pdf-*`) by URL or PDF path before scoring. `expected_id` uses those fixture ids.
 5. Mark a hit when `expected_id` is one of those three ids.
 6. Count the hits and apply the pass rule above.
