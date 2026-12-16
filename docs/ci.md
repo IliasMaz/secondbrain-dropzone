@@ -84,7 +84,7 @@ npm ci && npm run lint && npm run typecheck && npm test -- --coverage && npm run
 
 1. Branch name matches `^SCRUM-[0-9]+-[a-z0-9-]+$`.
 2. Title matches `SCRUM-<n>: ...` and `<n>` is the same number as the branch.
-3. Every commit subject in the pull request, excluding merge commits, starts with `SCRUM-<n>: ` using that same number.
+3. Every commit subject in the pull request, excluding merge commits, starts with `SCRUM-<n>: ` using that same number. The range is the pull request base branch (`github.event.pull_request.base.ref`) through the head. A stacked pull request is not compared with `main`, so parent-ticket commits are not part of this check.
 
 The Jira link and the acceptance-criteria checklist are in the pull request template. This job does not read the body.
 

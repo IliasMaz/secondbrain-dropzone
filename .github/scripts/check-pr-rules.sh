@@ -23,6 +23,8 @@ if [[ "$title_key" != "$key" ]]; then
   exit 1
 fi
 
+echo "Checking commits on ${head_ref} that are not in ${base_ref}."
+
 git fetch origin "${base_ref}"
 
 mapfile -t subjects < <(git log --no-merges --format=%s "origin/${base_ref}..HEAD")
