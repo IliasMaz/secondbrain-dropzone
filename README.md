@@ -42,7 +42,7 @@ If `APP_KEY` is empty, the API container generates one and runs migrations. The 
 | Ollama | compose network only, `http://ollama:11434` (no host port) |
 | Whisper health | http://127.0.0.1:8001/health |
 
-The frontend nginx server proxies `/api` to the API and adds `Authorization: Bearer <API_TOKEN>`. The API (`app`) and the worker share the `uploads` volume. When `TELEGRAM_BOT_TOKEN` is empty, that service logs `token not set` and sleeps.
+The frontend nginx server proxies `/api` to the API and adds `Authorization: Bearer <API_TOKEN>`. Uploads are limited to 20 MB. The API (`app`) and the worker share the `uploads` volume. When `TELEGRAM_BOT_TOKEN` is empty, that service logs `token not set` and sleeps.
 
 First ingest, using the token from your `.env`:
 
