@@ -126,7 +126,7 @@ RRF: for each result, `score = sum 1 / (k + rank_i)` with `k = 60`, where `rank_
 
 ## 5. Data model (owned by Dimitra)
 - `items`: `id`, `source` (web | telegram), `type` (link | pdf | image | audio), `url`, `file_path`, `mime_type`, `title`, `raw_text`, `summary`, `category_id`, `status` (pending | processing | ready | failed), `error`, `search_vector tsvector`, `embedding vector(1024)`, `created_at`, `processed_at`.
-- `categories`: `id`, `name`. Seeded with the fixed PO list: Technology, Recipes, Movies & TV, Ideas, Work, Personal. The chat model must pick exactly one of these.
+- `categories`: `id`, `slug`, `name`. Seeded with the fixed PO list (slugs `technology`, `recipes`, `movies-tv`, `ideas`, `work`, `personal`; display names only in the UI). The chat model must pick exactly one slug; after one retry, an out-of-list answer falls back to `ideas` (logged as a warning, item does not fail). The DB and API use slugs only.
 - `tags` / `item_tags`: many-to-many.
 - No chunks table: one embedding per item in `items.embedding`.
 - Laravel queue tables: `jobs`, `failed_jobs`.
