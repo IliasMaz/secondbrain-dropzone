@@ -41,3 +41,9 @@ npm ci && npm run lint && npm run typecheck && npm test -- --coverage && npm run
 ```
 
 `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` are the frontend scripts CI calls. `npm test -- --coverage` adds the coverage report CI uploads.
+
+## Docker
+
+Local stack: `cp .env.example .env` then `docker compose up --build`. Details, URLs, and the first-ingest curl are in the README quick start.
+
+On an 8 GB Mac, set Docker Desktop memory to 6 GB. The first start pulls `bge-m3` and `llama3.2:3b`. Whisper defaults to the `base` model on CPU. Run backend tests in the API container with `docker compose exec app php artisan test`.

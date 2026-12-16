@@ -41,4 +41,14 @@ return [
         'token' => env('API_TOKEN'),
     ],
 
+    'ollama' => [
+        'base_url' => env('OLLAMA_BASE_URL', 'http://127.0.0.1:11434'),
+        'embed_model' => env('OLLAMA_EMBED_MODEL', 'bge-m3'),
+        'chat_model' => env('OLLAMA_CHAT_MODEL', 'llama3.2:3b'),
+    ],
+
+    'whisper' => [
+        'base_url' => env('WHISPER_BASE_URL', 'http://127.0.0.1:8001'),
+    ],
+
 ];
