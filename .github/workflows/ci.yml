@@ -61,6 +61,14 @@ jobs:
           DB_DATABASE: secondbrain
           DB_USERNAME: secondbrain
           DB_PASSWORD: ""
+      - name: Verify baked upload limits
+        working-directory: ${{ github.workspace }}
+        run: |
+          docker build -t secondbrain-backend:ci backend
+          docker run --rm --entrypoint php secondbrain-backend:ci -r 'exit((ini_get("upload_max_filesize")==="20M" && ini_get("post_max_size")==="21M") ? 0 : 1);'
+          grep -q 'client_max_body_size 21m;' frontend/nginx/default.conf.template
+          sed 's/\${API_TOKEN}/ci/g' frontend/nginx/default.conf.template > /tmp/nginx-default.conf
+          docker run --rm -v /tmp/nginx-default.conf:/etc/nginx/conf.d/default.conf:ro nginx:1.27-alpine nginx -t
       - uses: actions/upload-artifact@v4
         with:
           name: backend-coverage
