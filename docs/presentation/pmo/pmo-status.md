@@ -138,7 +138,7 @@ Epics are excluded (they are all To Do: owner-giorgos 3, owner-kostas 1, owner-d
 | CI in progress | #6 | 1 |
 | No CI run (based on `main`, which has no CI workflow until #4 merges) | #2, #3, #12, #15, #16, #19, #20, #22 | 8 |
 
-- No PR has an approving review; reviews so far are comments only.
+- No formal GitHub approving reviews (by team decision: no required approvals; reviews are PR comments plus QA OK). Sign-offs recorded as PR comments: QA OK on #3, #4, #12, #16; DB review OK on #14.
 - Planned merge order: #3, #4, then rebase the others onto `main` (#7 before #8; #14 is stacked on #8; #16 after #15).
 
 ---
