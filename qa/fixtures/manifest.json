@@ -1,0 +1,115 @@
+[
+  {
+    "id": "img-01",
+    "type": "image",
+    "path": "qa/fixtures/images/img-01.png",
+    "language": "el",
+    "description": "Greek recipe card, notes-app screenshot, for a fictional moussaka dish.",
+    "expected_text": "Σημειώσεις\nΜουσακάς\nΜερίδες: 6\nΥλικά\n3 μελιτζάνες\n500 γραμμάρια κιμά\n2 κρεμμύδια\n1 κουτί ντομάτα\nμπεσαμέλ με γάλα\nκανέλα και αλάτι\nΟδηγίες\nΣτρώσε μελιτζάνες, κιμά και μπεσαμέλ.\nΨήσε στους 180 βαθμούς για 45 λεπτά.",
+    "search_terms": [
+      "Μουσακάς"
+    ],
+    "expected_category": "recipes",
+    "size_bytes": 63197
+  },
+  {
+    "id": "img-02",
+    "type": "image",
+    "path": "qa/fixtures/images/img-02.png",
+    "language": "en",
+    "description": "English technology slide about Kubernetes autoscaling.",
+    "expected_text": "TECHNOLOGY NOTES\nKubernetes autoscaling\nHorizontal pod autoscaler\nScale on CPU and memory\nMinimum replicas: 2\nMaximum replicas: 12\nTarget utilization: 70 percent",
+    "search_terms": [
+      "Kubernetes",
+      "autoscaling"
+    ],
+    "expected_category": "technology",
+    "size_bytes": 43332
+  },
+  {
+    "id": "img-03",
+    "type": "image",
+    "path": "qa/fixtures/images/img-03.png",
+    "language": "el",
+    "description": "Greek chat-style reminder for the fictional event Festival of Zagori.",
+    "expected_text": "Υπενθύμιση\nΦεστιβάλ Ζαγορίου\nΣάββατο, έξι το απόγευμα\nΠλατεία του χωριού\nΦέρε μπουφάν και νερό\nΗ συναυλία αρχίζει στο ηλιοβασίλεμα",
+    "search_terms": [
+      "Ζαγορίου",
+      "Φεστιβάλ Ζαγορίου"
+    ],
+    "expected_category": "personal",
+    "size_bytes": 39852
+  },
+  {
+    "id": "img-04",
+    "type": "image",
+    "path": "qa/fixtures/images/img-04.png",
+    "language": "en",
+    "description": "English cinema ticket for the fictional film The Glass Lighthouse.",
+    "expected_text": "CINEMA NORTH STAR\nADMIT ONE\nThe Glass Lighthouse\nDate: 18 April\nScreen 4\nSeat 12\nShowtime 19:30\nAdult ticket\nPrice 12.00\nThank you for visiting",
+    "search_terms": [
+      "The Glass Lighthouse",
+      "NORTH STAR"
+    ],
+    "expected_category": "movies-tv",
+    "size_bytes": 42923
+  },
+  {
+    "id": "img-05",
+    "type": "image",
+    "path": "qa/fixtures/images/img-05.png",
+    "language": "el+en",
+    "description": "Work note card with a Greek status update and the English title Cedar report.",
+    "expected_text": "Σημείωμα δουλειάς\nCEDAR REPORT\nΗ εβδομαδιαία έκθεση κλείνει την Παρασκευή.\nΣτείλε τα νούμερα πριν το μεσημέρι.\nCedar report is the Friday work update.",
+    "search_terms": [
+      "CEDAR REPORT",
+      "Cedar report"
+    ],
+    "expected_category": "work",
+    "size_bytes": 35725
+  },
+  {
+    "id": "voice-01",
+    "type": "audio",
+    "path": "qa/fixtures/audio/voice-01.mp3",
+    "language": "el",
+    "description": "Greek voice note about the fictional film Το Γαλάζιο Τετράδιο.",
+    "expected_text": "Σημείωση για μια ταινία που θέλω να θυμάμαι. Χθες το βράδυ είδα την ταινία Το Γαλάζιο Τετράδιο. Η ιστορία ακολουθεί έναν βιβλιοπώλη σε μια μικρή πόλη. Μέσα σε ένα παλιό συρτάρι βρίσκει ένα τετράδιο με γαλάζιο εξώφυλλο και σύντομες σημειώσεις από έναν άγνωστο ταξιδιώτη. Η μουσική μένει χαμηλή και η τελευταία σκηνή είναι ήσυχη. Μου άρεσε που η ταινία δεν βιάζεται. Θέλω να την ξαναδώ σύντομα και να γράψω τρεις γραμμές για την πλοκή. Ο τίτλος που πρέπει να μείνει είναι Το Γαλάζιο Τετράδιο.",
+    "search_terms": [
+      "Γαλάζιο Τετράδιο",
+      "Το Γαλάζιο Τετράδιο"
+    ],
+    "expected_category": "movies-tv",
+    "size_bytes": 287599,
+    "duration_seconds": 35.92
+  },
+  {
+    "id": "voice-02",
+    "type": "audio",
+    "path": "qa/fixtures/audio/voice-02.mp3",
+    "language": "en",
+    "description": "English personal voice note about a weekend hiking trip to the fictional place Silverpine Ridge.",
+    "expected_text": "This is a personal note for the weekend. I am going on a hiking trip to Silverpine Ridge. We leave early on Saturday morning, follow the marked dirt path, and stop for lunch beside the wooden footbridge. Each person brings water, a light jacket, and the folded paper map from the kitchen drawer. The plan stays simple. Walk up in the morning, rest at the top, watch the late sun, and walk back down before dark. There is no fee and no guide. When I search my notes later, the name to look for is Silverpine Ridge.",
+    "search_terms": [
+      "Silverpine Ridge",
+      "Silverpine"
+    ],
+    "expected_category": "personal",
+    "size_bytes": 300974,
+    "duration_seconds": 37.59
+  },
+  {
+    "id": "voice-03",
+    "type": "audio",
+    "path": "qa/fixtures/audio/voice-03.mp3",
+    "language": "el+en",
+    "description": "Mixed Greek and English work voice note about a Monday staff meeting.",
+    "expected_text": "Σημείωση για τη δουλειά. Αύριο το πρωί έχω σύσκεψη με την ομάδα για την παράδοση της εβδομάδας.\nThis part is in English. It is a work note about the Monday staff meeting and the files I still owe the team.\nΗ φράση που πρέπει να μείνει είναι πρωινή σύσκεψη.\nPlease write the minutes after the meeting and send them to the team channel.\nΑπόψε θα ετοιμάσω την λίστα με τα ανοιχτά θέματα. Ξαναλέω, πρωινή σύσκεψη.",
+    "search_terms": [
+      "πρωινή σύσκεψη"
+    ],
+    "expected_category": "work",
+    "size_bytes": 254163,
+    "duration_seconds": 31.74
+  }
+]
