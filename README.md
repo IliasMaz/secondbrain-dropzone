@@ -42,7 +42,7 @@ Copy `backend/.env.example` and `frontend/.env.example` to `.env` in those folde
 
 ## Quick start
 
-Target machine: a Mac with 8 GB RAM, Docker Desktop, CPU only. In Docker Desktop, set memory to **5–6 GB**. Container limits add up to about 4.3 GB (Postgres 512 MB, API 256 MB, one queue worker 384 MB, Ollama 2 GB, Whisper 1 GB, frontend 128 MB).
+Target machine: a Mac with 8 GB RAM, Docker Desktop, CPU only. In Docker Desktop, set memory to **5–6 GB**. Container limits add up to about 4.3 GB (Postgres 512 MB, API 256 MB, one queue worker 384 MB, Ollama 2 GB, Whisper 1 GB, frontend 128 MB, telegram-bot 32 MB). The API (`app`) and `worker` share the `uploads` volume. `telegram-bot` logs `token not set` and sleeps when `TELEGRAM_BOT_TOKEN` is empty.
 
 From a clean clone:
 

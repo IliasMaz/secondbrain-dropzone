@@ -118,6 +118,23 @@ services:
     depends_on:
       - app
 
+  telegram-bot:
+    image: alpine:3.21
+    mem_limit: 32m
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    restart: unless-stopped
+    command:
+      - /bin/sh
+      - -c
+      - |
+        if [ -z "$$TELEGRAM_BOT_TOKEN" ]; then
+          echo "token not set"
+        else
+          echo "token is set; bot stays idle until the capture-channel work lands"
+        fi
+        exec sleep infinity
+
 volumes:
   pgdata:
   uploads:
