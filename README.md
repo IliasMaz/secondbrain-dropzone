@@ -1,46 +1,51 @@
-# groqbot_handson — Multi-agent dev team
+# SecondBrain Dropzone
 
-Μια ομάδα από agents που δουλεύει σαν ομάδα προγραμματιστών και χτίζει ένα project μέχρι το POC.
+A single-user inbox. You drop a link, file, or note. The API stores it, a queue worker processes it, and you find it again later. This repository is the POC: a Laravel API and a React single-page app, run locally with Docker.
 
-## Η ομάδα
-| Όνομα | Ρόλος |
-|-------|-------|
-| Αντωνία | Scrum Master: tickets & αναθέσεις |
-| Στέλιος | Architect: αρχιτεκτονική & integrations |
-| Μαρία | Product Owner: απαιτήσεις, feedback προς stakeholders |
-| Νίκος | Senior Frontend |
-| Γιώργος | Senior Backend |
-| Δήμητρα | DB Specialist |
-| Κώστας | DevOps: CI pipelines, unit testing |
-| Σοφία & Άρης | QA / Testers |
+## Repository layout
 
-Λεπτομέρειες ρόλων στο `team/`.
+| Path | What it is |
+| --- | --- |
+| `backend/` | Laravel REST API (PHP 8.3). Migrations live in `backend/database/migrations/`. |
+| `frontend/` | React + Vite + TypeScript SPA. Product pages are added by the frontend work. The app calls relative `/api`. |
+| `docs/` | Scope, guardrails, and architecture notes. |
+| `qa/fixtures/` | Sample files for QA. |
 
-## Ροή
-1. Ηλίας → Μαρία: στόχος & κριτήρια επιτυχίας του POC.
-2. Στέλιος: αρχιτεκτονική, γραμμένη ως ADR στο `docs/adr/`.
-3. Αντωνία: tickets με acceptance criteria, ανάθεση σε devs.
-4. Devs: ένα branch & ένα PR ανά ticket, με unit tests.
-5. Κώστας: CI τρέχει σε κάθε PR. QA ελέγχει πριν το merge.
-6. Feedback & blockers → Μαρία → σωστός stakeholder.
+## Links
 
-```mermaid
-flowchart LR
-  Ilias[Ηλίας] --> Maria[Μαρία PO]
-  Maria --> Stelios[Στέλιος Architect]
-  Maria --> Antonia[Αντωνία SM]
-  Stelios --> Antonia
-  Antonia --> Nikos[Νίκος FE]
-  Antonia --> Giorgos[Γιώργος BE]
-  Antonia --> Dimitra[Δήμητρα DB]
-  Antonia --> Kostas[Κώστας DevOps]
-  Antonia --> QA[Σοφία & Άρης QA]
-  Nikos & Giorgos & Dimitra & Kostas & QA -->|PRs & feedback| Maria
+- [Guardrails](docs/GUARDRAILS.md)
+- [POC scope](docs/poc-scope.md)
+- [Architecture](docs/architecture.md)
+- [ADR-0001](docs/adr/0001-architecture-and-stack.md)
+- [Backlog](board/BACKLOG.md)
+
+## Local checks
+
+Backend, from `backend/` after `composer install`:
+
+```bash
+composer test
 ```
 
-## Έγγραφα
-- [Κανόνες ομάδας (Guardrails)](docs/GUARDRAILS.md)
-- [Scope & κριτήρια επιτυχίας του POC](docs/poc-scope.md)
-- [ADR-0001: Αρχιτεκτονική & tech stack](docs/adr/0001-architecture-and-stack.md)
-- [Αρχιτεκτονική](docs/architecture.md)
-- [Backlog](board/BACKLOG.md) · [Sprint status](board/STATUS.md)
+Frontend, from `frontend/` after `npm ci` (Node 22):
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Copy `backend/.env.example` and `frontend/.env.example` to `.env` in those folders. `API_TOKEN` in the examples is the placeholder `change-me`. Do not prefix it with `VITE_`. The Vite dev server reads it and attaches `Authorization: Bearer` when it proxies `/api`. The value is not embedded in the browser bundle.
+
+## API endpoints
+
+_Filled in by the backend tickets._
+
+## Frontend dev server
+
+_Filled in by the frontend tickets._
+
+## Migrations and hybrid search
+
+_Filled in by the database tickets._

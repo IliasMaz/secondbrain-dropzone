@@ -7,13 +7,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "typecheck": "tsc -b --pretty false",
     "lint": "eslint .",
+    "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "preview": "vite preview"
+    "build": "tsc -b && vite build"
   },
   "dependencies": {
     "react": "^19.3.1",
