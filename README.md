@@ -39,7 +39,7 @@ If `APP_KEY` is empty, the API container generates one and runs migrations. The 
 | Frontend | http://127.0.0.1:3000 |
 | API | http://127.0.0.1:8000 |
 | API health | http://127.0.0.1:8000/api/health |
-| Ollama | http://127.0.0.1:11434 |
+| Ollama | compose network only, `http://ollama:11434` (no host port) |
 | Whisper health | http://127.0.0.1:8001/health |
 
 The frontend nginx server proxies `/api` to the API and adds `Authorization: Bearer <API_TOKEN>`. The API (`app`) and the worker share the `uploads` volume. When `TELEGRAM_BOT_TOKEN` is empty, that service logs `token not set` and sleeps.
