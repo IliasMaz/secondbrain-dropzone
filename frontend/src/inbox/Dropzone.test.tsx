@@ -1,8 +1,12 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { CreatedItem } from '../api/client.ts'
+import { UPLOAD_MAX_BYTES, URL_MAX_LENGTH } from '../lib/uploadRules.ts'
 import { InboxPage } from '../pages/InboxPage.tsx'
 import { Dropzone } from './Dropzone.tsx'
+
+const FILE_ACCEPT =
+  'application/pdf,image/jpeg,image/png,image/webp,image/gif,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/webm,audio/ogg,audio/aac,audio/x-m4a'
 
 const createdPdf: CreatedItem = {
   id: 'abc',
@@ -39,6 +43,17 @@ function dropFile(file: File) {
 function pickFile(file: File) {
   const input = screen.getByLabelText('Choose a file')
   fireEvent.change(input, { target: { files: [file] } })
+}
+
+function fileWithSize(name: string, type: string, size: number): File {
+  const file = new File(['x'], name, { type })
+  Object.defineProperty(file, 'size', { value: size })
+  return file
+}
+
+function urlOfLength(length: number): string {
+  const prefix = 'https://example.com/'
+  return prefix + 'a'.repeat(length - prefix.length)
 }
 
 function submitLink(value: string) {
@@ -118,8 +133,10 @@ describe('Inbox dropzone', () => {
 
     expect(screen.getByLabelText('Choose a file')).toHaveAttribute(
       'accept',
-      'application/pdf,image/*,audio/*',
+      FILE_ACCEPT,
     )
+    expect(UPLOAD_MAX_BYTES).toBe(20480 * 1024)
+    expect(URL_MAX_LENGTH).toBe(2048)
 
     const image = new File(['png'], 'shot.png', { type: 'image/png' })
     pickFile(image)
@@ -170,13 +187,92 @@ describe('Inbox dropzone', () => {
     dropFile(text)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Only PDF, image, and audio files can be added.',
+      'Only PDF, JPEG, PNG, WebP, GIF, and supported audio files can be added.',
     )
     expect(fetchMock).not.toHaveBeenCalled()
     expect(screen.queryByText('Uploading…')).not.toBeInTheDocument()
 
     pickFile(text)
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('rejects a disallowed mime type without a request', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    render(<Dropzone />)
+
+    dropFile(new File(['<svg></svg>'], 'icon.svg', { type: 'image/svg+xml' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Only PDF, JPEG, PNG, WebP, GIF, and supported audio files can be added.',
+    )
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    pickFile(new File(['flac'], 'song.flac', { type: 'audio/flac' }))
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.queryByText('Uploading…')).not.toBeInTheDocument()
+  })
+
+  it('rejects a file larger than 20480 KB without a request', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    render(<Dropzone />)
+
+    const file = fileWithSize(
+      'huge.pdf',
+      'application/pdf',
+      UPLOAD_MAX_BYTES + 1,
+    )
+    expect(file.size).toBe(UPLOAD_MAX_BYTES + 1)
+    dropFile(file)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This file is larger than 20480 KB.',
+    )
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.queryByText('Uploading…')).not.toBeInTheDocument()
+  })
+
+  it('accepts a file at the 20480 KB limit', async () => {
+    const fetchMock = stubFetch(202, { data: createdPdf })
+    render(<Dropzone />)
+
+    const file = fileWithSize('limit.pdf', 'application/pdf', UPLOAD_MAX_BYTES)
+    expect(file.size).toBe(UPLOAD_MAX_BYTES)
+    pickFile(file)
+
+    expect(await screen.findByText('Added, processing…')).toBeInTheDocument()
+    expect(formDataOf(fetchMock).get('file')).toBe(file)
+    expect(formDataOf(fetchMock).get('url')).toBeNull()
+  })
+
+  it('rejects a link longer than 2048 characters without a request', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    render(<Dropzone />)
+
+    const tooLong = urlOfLength(URL_MAX_LENGTH + 1)
+    expect(tooLong.length).toBe(2049)
+    submitLink(tooLong)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The link must be 2048 characters or fewer.',
+    )
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.queryByText('Uploading…')).not.toBeInTheDocument()
+  })
+
+  it('accepts a link of exactly 2048 characters', async () => {
+    const fetchMock = stubFetch(202, {
+      data: { ...createdPdf, type: 'link' },
+    })
+    render(<Dropzone />)
+
+    const atLimit = urlOfLength(URL_MAX_LENGTH)
+    expect(atLimit.length).toBe(2048)
+    submitLink(atLimit)
+
+    expect(await screen.findByText('Added, processing…')).toBeInTheDocument()
+    expect(formDataOf(fetchMock).get('url')).toBe(atLimit)
   })
 
   it('rejects an invalid link without a request', async () => {

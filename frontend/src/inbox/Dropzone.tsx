@@ -11,8 +11,7 @@ import {
   type CreatedItem,
   type CreateItemInput,
 } from '../api/client.ts'
-
-const FILE_ACCEPT = 'application/pdf,image/*,audio/*'
+import { FILE_ACCEPT, fileRejection, urlRejection } from '../lib/uploadRules.ts'
 
 export interface DropzoneProps {
   /** Called after a successful create so a later list can refresh. */
@@ -56,9 +55,10 @@ export function Dropzone({ onCreated }: DropzoneProps) {
   }
 
   function submitFile(file: File) {
-    if (!isAcceptedFile(file)) {
+    const rejection = fileRejection(file)
+    if (rejection !== null) {
       setSuccess(false)
-      setError('Only PDF, image, and audio files can be added.')
+      setError(rejection)
       return
     }
     void submit({ file })
@@ -115,9 +115,10 @@ export function Dropzone({ onCreated }: DropzoneProps) {
       return
     }
     const trimmed = url.trim()
-    if (!isHttpUrl(trimmed)) {
+    const rejection = urlRejection(trimmed)
+    if (rejection !== null) {
       setSuccess(false)
-      setError('Enter a valid http or https URL.')
+      setError(rejection)
       return
     }
     void submit({ url: trimmed })
@@ -135,7 +136,9 @@ export function Dropzone({ onCreated }: DropzoneProps) {
         onDragLeave={onDragLeave}
         onDrop={onDrop}
       >
-        <p id="dropzone-hint">Drop a PDF, image, or audio file here.</p>
+        <p id="dropzone-hint">
+          Drop a PDF, JPEG, PNG, WebP, GIF, or audio file here.
+        </p>
         <div className="file-field">
           <label htmlFor="inbox-file">Choose a file</label>
           <input
@@ -191,27 +194,6 @@ export function Dropzone({ onCreated }: DropzoneProps) {
       ) : null}
     </div>
   )
-}
-
-function isAcceptedFile(file: File): boolean {
-  const type = file.type.toLowerCase()
-  return (
-    type === 'application/pdf' ||
-    type.startsWith('image/') ||
-    type.startsWith('audio/')
-  )
-}
-
-function isHttpUrl(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return (
-      (url.protocol === 'http:' || url.protocol === 'https:') &&
-      url.hostname !== ''
-    )
-  } catch {
-    return false
-  }
 }
 
 function submissionError(error: unknown): string {
