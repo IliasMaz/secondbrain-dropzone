@@ -29,6 +29,7 @@ Details locked by Stelios (Architect), on top of Ilias's binding stack decision.
   - Images/screenshots: **`tesseract`** CLI (`ell` + `eng`).
   - Audio: **faster-whisper sidecar**, called by the Laravel job **over HTTP**.
 - **LLM:** **Ollama**, local, with a small **~3B chat model** for summaries, categories/tags. The model is configurable via env, e.g. **`OLLAMA_CHAT_MODEL`**.
+- **Categories (PO decision):** fixed list stored as slugs (`technology`, `recipes`, `movies-tv`, `ideas`, `work`, `personal`); display names only in the UI. The chat model must return one slug; after one retry an out-of-list answer falls back to `ideas` with a log warning, and the item still becomes `ready`.
 - **Embeddings:** **`bge-m3`** in Ollama, used **for embeddings only** (1024 dimensions).
   - For tests: fake providers, so unit tests need neither Ollama nor network.
 - **Database & search:** one embedding per item: column **`items.embedding vector(1024)`**. **There is no chunks table.**
