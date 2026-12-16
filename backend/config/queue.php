@@ -42,7 +42,9 @@ return [
             'connection' => env('DB_QUEUE_CONNECTION'),
             'table' => env('DB_QUEUE_TABLE', 'jobs'),
             'queue' => env('DB_QUEUE', 'default'),
-            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 90),
+            // Must stay above the longest job timeout (180s). A chat call is 60s
+            // and may run twice (category retry); whisper is 120s.
+            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 200),
             'after_commit' => false,
         ],
 
