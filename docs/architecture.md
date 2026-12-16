@@ -127,7 +127,7 @@ RRF: for each result, `score = sum 1 / (k + rank_i)` with `k = 60`, where `rank_
 `GET /api/search?q=&mode=&limit=`: `q` is required (max 2000 chars); `limit` defaults to 20 (range 1–100); `mode` is `hybrid`, `keyword` or `vector` (default `hybrid`). Response: `{ data: [{ item, score }] }`. Degraded behavior: if query embedding fails, `mode=hybrid` falls back to keyword-only and logs a warning, and `mode=vector` returns 503.
 
 ## 5. Data model (owned by Dimitra)
-- `items`: `id`, `source` (web | telegram), `type` (link | pdf | image | audio), `url`, `file_path`, `mime_type`, `title`, `raw_text`, `summary`, `category_id`, `status` (pending | processing | ready | failed), `error`, `search_vector tsvector`, `embedding vector(1024)`, `created_at`, `processed_at`.
+- `items`: `id` (UUID), `type` (link | pdf | image | audio), `source_url`, `file_path`, `mime_type`, `title`, `raw_text`, `summary`, `category_id`, `status` (pending | processing | ready | failed), `error`, `search_vector tsvector`, `embedding vector(1024)`, `created_at`, `updated_at`.
 - `categories`: `id`, `slug`, `name`. Seeded with the fixed PO list (slugs `technology`, `recipes`, `movies-tv`, `ideas`, `work`, `personal`; display names only in the UI). The chat model must pick exactly one slug; after one retry, an out-of-list answer falls back to `ideas` (logged as a warning, item does not fail). The DB and API use slugs only.
 - `tags` / `item_tags`: many-to-many.
 - No chunks table: one embedding per item in `items.embedding`.
@@ -146,7 +146,7 @@ All `/api/*` endpoints require `Authorization: Bearer <token>` for the single us
 | POST | `/api/items/{id}/retry` | Retry processing for a `failed` item |
 | GET | `/api/search?q=&mode=&limit=` | Natural-language hybrid search; calls `hybrid_search()` |
 | GET | `/api/categories` | List of categories |
-| GET | `/health` | Health check |
+| GET | `/api/health` | Health check |
 
 ## 7. Repo structure (Sprint 0 target)
 ```
@@ -168,4 +168,4 @@ docker-compose.yml
 ```
 
 ## 8. Configuration (environment variables)
-`DB_CONNECTION=pgsql`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `QUEUE_CONNECTION=database`, `APP_KEY`, `UPLOAD_DIR`, `OLLAMA_BASE_URL`, `OLLAMA_CHAT_MODEL`, `OLLAMA_EMBED_MODEL=bge-m3`, `WHISPER_BASE_URL`, `WHISPER_MODEL`, `OCR_LANGS`, `API_BEARER_TOKEN`, `TELEGRAM_BOT_TOKEN`. Secrets are provided only via `.env` (outside git) or GitHub Secrets.
+`DB_CONNECTION=pgsql`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `QUEUE_CONNECTION=database`, `APP_KEY`, `UPLOAD_DIR`, `OLLAMA_BASE_URL`, `OLLAMA_CHAT_MODEL`, `OLLAMA_EMBED_MODEL=bge-m3`, `WHISPER_BASE_URL`, `WHISPER_MODEL`, `OCR_LANGS`, `API_TOKEN`, `TELEGRAM_BOT_TOKEN`. Secrets are provided only via `.env` (outside git) or GitHub Secrets.
