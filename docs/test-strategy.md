@@ -15,10 +15,10 @@ The running stack for these tests is the one in SCRUM-15, SCRUM-16, and SCRUM-17
 | Level | What it proves | Owner | Where it runs |
 |---|---|---|---|
 | Unit | Pure logic with fake providers. No network, no API keys, no real model. Does not score L2–L5. | The dev who changes the code | **CI**, every PR, after PR #4: job `backend` (Pint + Pest), job `frontend` (ESLint + Vitest). Same commands locally. |
-| Integration + API | Workers per type (link scrape, PDF text, OCR, Whisper), status `queued → processing → ready` or `failed`, timing under 60s, categorization, search API. | Sofia | **Local `docker compose`** for the scored L2–L4 runs (real worker, OCR, Whisper, model, wall clock). Automated API tests ([SCRUM-35](https://liakooras.atlassian.net/browse/SCRUM-35)) use Postgres+pgvector and the database queue with fake providers. They run locally until [SCRUM-37](https://liakooras.atlassian.net/browse/SCRUM-37) adds the CI job, then in **CI**. They do not replace the scored dataset run. |
+| Integration + API | Workers per type (link scrape, PDF text, OCR, Whisper), status `pending → processing → ready` or `failed`, timing under 60s, categorization, `GET /api/search?q=`. | Sofia | **Local `docker compose`** for the scored L2–L4 runs (real worker, OCR, Whisper, model, wall clock). Automated API tests ([SCRUM-35](https://liakooras.atlassian.net/browse/SCRUM-35)) use Postgres+pgvector and the database queue with fake providers. They run locally until [SCRUM-37](https://liakooras.atlassian.net/browse/SCRUM-37) adds the CI job, then in **CI**. They do not replace the scored dataset run. |
 | End to end | Capture → process → natural-language search, the Telegram demo, and the demo script in poc-scope.md §7. | Aris | **Local `docker compose`** (Playwright, [SCRUM-36](https://liakooras.atlassian.net/browse/SCRUM-36), and the Telegram demo). A Playwright CI job is SCRUM-37 and is not required for the 21:00 report. |
 
-The value stored while an item sits queued, before the worker starts, is `pending` (SCRUM-22). The worker then writes `processing`, then `ready` or `failed`. Integration tests treat `pending` as the queued state and assert `queued → processing → ready` or `failed`.
+Stored item statuses are `pending`, `processing`, `ready`, and `failed` (SCRUM-22). `pending` means the item is queued: the job is on the database queue and the worker has not started. Integration tests assert `pending → processing → ready`, or `failed`. They do not look for a stored value named `queued`.
 
 ### Workers Sofia's integration tests cover
 
@@ -31,7 +31,7 @@ Each path is one item created through the API and watched until a terminal statu
 | OCR | screenshot, or scanned `pdf-05` | OCR text (Greek and English) stored, then a summary and one category. |
 | Whisper | voice clip | Transcript stored, then a summary and one category. |
 
-Search API checks send `POST /api/search` with `{query}` and read the ranked list. Timing for the scored run is wall-clock seconds from the create response to `ready` or `failed`, and the bar is under 60 seconds. Unit tests stay on fake providers and do not call these workers.
+Search checks call `GET /api/search?q=` with the query text in `q`. That is the contract in `docs/api.md` on [PR #14](https://github.com/IliasMaz/secondbrain-dropzone/pull/14), confirmed by the architecture review there, and the call the frontend client makes on [PR #10](https://github.com/IliasMaz/secondbrain-dropzone/pull/10) (`searchItems`, default `mode=hybrid`, default `limit=20`). Rank is the order of `data`. The scored run does not set `mode` and does not add filters. Older sentences in architecture.md still show `POST /api/search`. Timing for the scored run is wall-clock seconds from the create response to `ready` or `failed`, and the bar is under 60 seconds. Unit tests stay on fake providers and do not call these workers.
 
 ## 2. Levels L1–L5
 
@@ -72,7 +72,7 @@ Ids: `link-01` … `link-10`, `pdf-01` … `pdf-05`, `img-01` … `img-05`, `voi
 
 **L2 category (Sofia).** Compare the assigned slug with `expected_category` on `link-01` … `link-10` only. The five PDFs have expected categories in the manifest and are not in this 8/10. A wrong PDF category is written in the evidence and does not change the category pass/fail.
 
-**L2 search (Aris, local `docker compose`).** Ingest all 15 first, including `pdf-05`, and wait until each is `ready` or `failed`. Send each `query` string exactly, with no category filter and no date filter, to `POST /api/search` or the search UI. Map results back to fixture ids. A hit is `expected_id` anywhere in the top 3. Template: `qa/fixtures/README-queries.md`.
+**L2 search (Aris, local `docker compose`).** Ingest all 15 first, including `pdf-05`, and wait until each is `ready` or `failed`. Send each `query` string exactly as `q` on `GET /api/search?q=`, or through the search UI, which uses that same call. Leave `mode` and `limit` at their defaults (`hybrid`, `20`). Do not add a category filter or a date filter. Map each hit in `data` back to a fixture id. A hit is `expected_id` anywhere in the top 3. Template: `qa/fixtures/README-queries.md`.
 
 **L3 (Aris).** Upload the five screenshots. OCR text is stored. Search for a word in that file's `search_terms`. At least 4 of 5 are found.
 
