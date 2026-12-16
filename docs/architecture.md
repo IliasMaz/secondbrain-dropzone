@@ -168,4 +168,4 @@ docker-compose.yml
 ```
 
 ## 8. Configuration (environment variables)
-`DB_CONNECTION=pgsql`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `QUEUE_CONNECTION=database`, `APP_KEY`, `UPLOAD_DIR`, `OLLAMA_BASE_URL`, `OLLAMA_CHAT_MODEL`, `OLLAMA_EMBED_MODEL=bge-m3`, `WHISPER_URL`, `WHISPER_MODEL`, `OCR_LANGS`, `API_BEARER_TOKEN`, `TELEGRAM_BOT_TOKEN`. Secrets are provided only via `.env` (outside git) or GitHub Secrets.
+`DB_CONNECTION=pgsql`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `QUEUE_CONNECTION=database`, `APP_KEY`, `UPLOAD_DIR`, `OLLAMA_BASE_URL`, `OLLAMA_CHAT_MODEL`, `OLLAMA_EMBED_MODEL=bge-m3`, `WHISPER_BASE_URL`, `WHISPER_MODEL`, `OCR_LANGS`, `API_BEARER_TOKEN`, `TELEGRAM_BOT_TOKEN`. Secrets are provided only via `.env` (outside git) or GitHub Secrets.
